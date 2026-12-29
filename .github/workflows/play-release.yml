@@ -119,3 +119,19 @@ jobs:
       - name: Remove signing files
         if: always()
         run: rm -rf credentials google-services.json
+
+  github-release:
+    needs: release
+    if: inputs.track == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Srmapi $VERSION" --notes "https://play.google.com/store/apps/details?id=com.srmapi.app"

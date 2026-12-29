@@ -16,7 +16,7 @@ Never post your registration number, password, session ID, or a screenshot that 
 
 1. For anything larger than a small fix, open an issue first so we can agree on it.
 2. Fork the repository and create a branch from `main`.
-3. Set the project up as described in [Run it](README.md#run-it).
+3. Set the project up as described in [Development](docs/development.md).
 4. Make the change, and add or update tests for the logic you touch.
 5. Run `npm run check`. It must pass, and it also runs on every pull request.
 6. Open a pull request that says what changed and how you tested it. Add screenshots for changes people can see.

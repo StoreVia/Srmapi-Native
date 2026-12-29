@@ -1,94 +1,82 @@
+<div align="center">
+
+<img src="docs/images/app-icon.svg" width="112" alt="Srmapi app icon">
+
 # Srmapi
 
-An unofficial Android and iPhone app for the SRM University AP student portal. It talks directly to `student.srmap.edu.in`. There is no server in between.
+**Attendance, timetable, marks and CGPA for SRM University AP students**
 
-Not owned, run or endorsed by SRM University AP.
+Free and open source. On Google Play for Android, and built from source for iPhone. No server in between.
+
+<a href="https://play.google.com/store/apps/details?id=com.srmapi.app"><img src="docs/images/google-play.svg" height="48" alt="Open in Google Play"></a>
+
+[Releases](https://github.com/StoreVia/Srmapi-Native/releases) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Privacy](https://srmapi.mrpan.in/privacy/mobile)
+
+</div>
+
+<br>
+
+<p align="center">
+  <img src="store-assets/phone-screenshots/01-attendance.png" width="32%" alt="Attendance for every subject, with the classes you can skip">
+  <img src="store-assets/phone-screenshots/03-timetable.png" width="32%" alt="Timetable with the current and next class">
+  <img src="store-assets/phone-screenshots/06-cgpa-calculator.png" width="32%" alt="CGPA calculator with a projected CGPA">
+</p>
 
 ## Features
 
-- Attendance with bunk planning, future classes, OD/ML adjustment and a What If calculator
-- Attendance code submission
-- Hourly attendance and a daily attendance history kept on the phone
-- Timetable and subjects
-- Internal marks, past internals, semester results and a CGPA calculator
-- End term feedback for all subjects at once
-- Academic calendar
-- Several saved accounts
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/images/icons/attendance.svg" width="40" alt=""><br><br><b>Attendance</b><br>Plan bunks, add future classes, adjust for OD and ML, and try a What If.</td>
+    <td width="33%" valign="top"><img src="docs/images/icons/code.svg" width="40" alt=""><br><br><b>Attendance code</b><br>Submit the class code and see today's classes update below it.</td>
+    <td width="33%" valign="top"><img src="docs/images/icons/hourly.svg" width="40" alt=""><br><br><b>Hourly and history</b><br>Every hour of every day, and a daily history kept on the phone.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/icons/timetable.svg" width="40" alt=""><br><br><b>Timetable</b><br>Your week, the class you are in, the next one, and your subjects.</td>
+    <td valign="top"><img src="docs/images/icons/marks.svg" width="40" alt=""><br><br><b>Marks and results</b><br>Internal marks, past internals and semester results.</td>
+    <td valign="top"><img src="docs/images/icons/cgpa.svg" width="40" alt=""><br><br><b>CGPA calculator</b><br>Try a grade and watch your CGPA change.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/icons/feedback.svg" width="40" alt=""><br><br><b>Feedback</b><br>End term feedback for all subjects at once.</td>
+    <td valign="top"><img src="docs/images/icons/calendar.svg" width="40" alt=""><br><br><b>Academic calendar</b><br>Holidays, exams and other dates of the semester.</td>
+    <td valign="top"><img src="docs/images/icons/accounts.svg" width="40" alt=""><br><br><b>Several accounts</b><br>Save more than one account and switch between them.</td>
+  </tr>
+</table>
 
 ## How it works
+
+<p align="center"><img src="docs/images/how-it-works.svg" width="100%" alt="Your phone, then the captcha, then the SRM AP student portal, then the pages in the app"></p>
+
+1. **Sign in.** Your registration number and password are kept in the phone's secure storage. They are sent only to the college site.
+2. **Captcha.** The portal shows a captcha at sign in. The app compares each character with a small set of templates that ships inside it, so the image never leaves your phone.
+3. **Student portal.** The app talks to `student.srmap.edu.in` over HTTPS, the way a browser does, and picks the data out of the pages it gets back. When the college ends your session, the app signs in again once in the background and repeats the request.
+4. **App pages.** A saved page opens at once. It is downloaded again when it is old or when you reload it, and an open page updates by itself.
+
+## Project structure
 
 | Folder | What it holds |
 | --- | --- |
 | `src/app` | Routes only. Each file points to a screen |
-| `src/features` | One folder for each part of the app, such as `attendance` or `timetable`, with everything only it uses |
-| `src/records` | College pages kept on the phone, when they reload, and the attendance history |
-| `src/portal` | The college site: sign in, captcha, requests, page readers and submissions |
+| `src/features` | One folder for each part of the app, with everything only it uses |
+| `src/records` | College pages kept on the phone and when they reload |
+| `src/portal` | The college site: sign in, captcha, requests and page readers |
 | `src/storage` | Secure storage, files and preferences |
-| `src/shared` | Reusable parts that know nothing about a feature: `ui`, `lib` and `config` |
+| `src/shared` | Reusable interface parts, helpers and settings |
 
-A folder may only use the folders below it in this table. Lint checks this. [CONTRIBUTING.md](CONTRIBUTING.md#where-files-go) says where a new file goes.
+A folder may only use the folders below it in this table, and lint checks this.
 
-A page is shown from the phone first and downloaded again when it is old, when you reload it, and, for the attendance code, marks and results pages, every time you open it. An open page also reloads by itself while the app is in front. The times are in `src/records/resources.ts`. When a request shows that the college site ended the session, the app signs in once in the background and repeats that request.
+## Start developing
 
-## Run it
+```sh
+git clone https://github.com/StoreVia/Srmapi-Native.git
+cd Srmapi-Native
+npm install
+npm run check
+```
 
-You need Node 22, and Android Studio or Xcode. The app uses native modules, so Expo Go does not work.
-
-1. Run `npm install`.
-2. Create your own Firebase project with the Android package `com.srmapi.app` and the iPhone bundle ID `com.srmapi.in`, and put `google-services.json` and `GoogleService-Info.plist` in the project folder.
-3. Run `npm run android` or `npm run ios`.
-
-`android/` and `ios/` are generated from `app.json` and are not committed.
-
-## Check it
-
-`npm run check` runs the type check, lint and tests.
-
-## Build for the Play Store
-
-1. Put your upload keystore in `credentials/`. Git ignores everything in this folder except the two example files. Keep a backup of the keystore somewhere safe.
-2. Copy `credentials/example.signing.properties` to `credentials/signing.properties` and fill in your real values. `storeFile` is the file name inside `credentials/`. `credentials/example.keystore` only shows the format and must not be used to publish.
-3. Raise `version` and `android.versionCode` in `app.json`.
-4. Run `npm run bundle:play`. The bundle is written to `android/app/build/outputs/bundle/release/app-release.aab`.
-
-Without `credentials/signing.properties` the release build is signed with the debug key, which the Play Store rejects.
-
-## Publish from GitHub
-
-`npm run app:publish` asks for the version and the release notes, updates the version files, pushes to `main` and starts the **Play Store release** workflow in this repository. The workflow builds and signs the bundle and sends it to Google Play. It needs the GitHub CLI, signed in with write access.
-
-The workflow can also be started from the Actions tab. The track `none` only builds and sends nothing to Google.
-
-Create a GitHub environment named `play-store` that only allows the `main` branch, with these secrets:
-
-| Secret | Value |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | The upload keystore, encoded as base64 |
-| `ANDROID_SIGNING_PROPERTIES` | The contents of `credentials/signing.properties` |
-| `GOOGLE_SERVICES_JSON` | The contents of `google-services.json` |
-| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a Google service account that may release the app in Play Console |
-| `OWNER_HASH` | The value of `EXPO_PUBLIC_OWNER_HASH` |
-
-Workflows started by pull requests cannot read these secrets.
-
-## Owner analytics page
-
-The Analytics tab reads Google Analytics straight from the phone. The app holds no key: Google returns the numbers only to a Google account that has access to the analytics property. The app also shows the tab, opens the page and asks Google only for the owner's registration number, stored as a SHA-256 hash in `EXPO_PUBLIC_OWNER_HASH` when the app is built, but a changed copy of the app could skip that check. The Google account is what protects it.
-
-1. In Google Analytics, open Admin, then Property details, and copy the property ID (digits only) to `extra.insights.propertyId` in `app.json`.
-2. In Google Cloud, open the same project as Firebase and turn on the Google Analytics Data API.
-3. In Google Auth Platform, set up the consent screen. Choose the Personal audience if it is offered. With External, publish the app, because sign in expires every 7 days while it is in testing.
-4. In Google Auth Platform, open Clients and create an Android client with the package `com.srmapi.app` and the SHA-1 of the key that signs the build. Every signing key needs its own client: the debug key, your upload key and the Play app signing key.
-5. For iPhone, also create an iOS client with the bundle ID `com.srmapi.in` and copy its client ID to `extra.insights.iosClientId` in `app.json`.
-6. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_OWNER_HASH` to the SHA-256 hash of your registration number in capitals. Without it nobody sees the tab.
-7. Build the app again and tap Connect Google in the Analytics tab.
-
-Property and client IDs are not secrets.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+[Development](docs/development.md) covers running the app on a phone or emulator. [Publishing](docs/publishing.md) covers signing and Google Play releases. Bug reports, ideas and pull requests are welcome, and [Contributing](CONTRIBUTING.md) explains how to send them.
 
 ## License
 
-[MIT](LICENSE). You can use, change, share and sell it freely, as long as the copyright notice stays with it.
+[MIT](LICENSE). You can use, change, share and sell it freely, as long as the copyright notice stays with it. The icons on this page are from [Lucide](https://lucide.dev), under the [ISC License](docs/images/icons/LICENSE).
+
+Srmapi is an unofficial app. It is not owned, run or endorsed by SRM University AP.
