@@ -1,6 +1,6 @@
 import { parse } from 'node-html-parser';
-import { PortalError } from '../errors';
-import { cellsOf, clean } from '../html';
+import { PortalError } from '../http/errors';
+import { cellsOf, clean } from '../http/html';
 import type { PastInternalRow, PastSemester, SubjectMarks } from '../types';
 
 export function parseMarks(html: string): SubjectMarks[] {

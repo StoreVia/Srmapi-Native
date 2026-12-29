@@ -1,9 +1,9 @@
-import { vault } from '@/store/vault';
-import { ENDPOINTS } from './endpoints';
-import { encodeForm } from './form';
-import { send } from './http';
-import { login } from './login';
-import { createSession, type SessionRequest } from './session';
+import { vault } from '@/storage/vault';
+import { login } from './auth/login';
+import { createSession, type SessionRequest } from './auth/session';
+import { ENDPOINTS } from './http/endpoints';
+import { encodeForm } from './http/form';
+import { send } from './http/send';
 
 export const session = createSession({ send, login, vault });
 session.restore();

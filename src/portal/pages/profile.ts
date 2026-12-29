@@ -1,6 +1,6 @@
 import { parse } from 'node-html-parser';
-import { PortalError } from '../errors';
-import { cellsOf } from '../html';
+import { PortalError } from '../http/errors';
+import { cellsOf } from '../http/html';
 import type { Profile } from '../types';
 
 export function parseProfile(html: string): Profile {

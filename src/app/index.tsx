@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { startRoute } from '@/lib/startRoute';
+import { startRoute } from '@/features/navigation';
 import { session } from '@/portal/client';
-import { useStore } from '@/store/store';
-import { getSavedAccounts } from '@/store/vault';
+import { useStore } from '@/shared/lib/store';
+import { getSavedAccounts } from '@/storage/vault';
 
 export default function Index() {
   const router = useRouter();

@@ -24,10 +24,29 @@ Never post your registration number, password, session ID, or a screenshot that 
 ## Rules for the app
 
 - The app talks only to the college site. Don't add a server or send student data anywhere else.
-- Keep network use low. Use the saved pages in `src/store` before downloading again.
+- Keep network use low. Use the saved pages in `src/records` before downloading again.
 - Passwords stay in secure storage on the phone.
 - Test data must be invented. Don't put real names, registration numbers or pages from an account in tests.
-- Import `Text` from `@/components/ui/Text` and create styles with `createStyles` from `@/lib/scale`, so pages fit every screen size.
+- Import `Text` from `@/shared/ui/Text` and create styles with `createStyles` from `@/shared/lib/scale`, so pages fit every screen size.
+
+## Where files go
+
+Put a file with the feature that uses it. Move it to `src/shared` only when a second feature needs it and it knows nothing about either one.
+
+Every feature uses the same folder names, and only the ones it needs:
+
+| Path in `src/features/<name>` | What goes there |
+| --- | --- |
+| `screens/` | One file for each page, named `SomethingScreen.tsx` |
+| `components/` | Parts of those pages |
+| `hooks/` | React state and effects |
+| `lib/` | Plain logic without React, with its tests in `lib/__tests__` |
+| `data/`, `assets/` | Fixed content and images |
+| `types.ts` | Types shared inside the feature |
+| `index.ts` | The only file other features may import |
+
+- A route in `src/app` is one line that points to a screen.
+- Use relative imports inside a feature and `@/` everywhere else.
 
 ## Code style
 

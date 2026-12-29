@@ -1,6 +1,6 @@
 import { parse, type HTMLElement } from 'node-html-parser';
-import { PortalError } from '../errors';
-import { textOf } from '../html';
+import { PortalError } from '../http/errors';
+import { textOf } from '../http/html';
 import type { AttendanceDay, HourlyAttendance } from '../types';
 
 const NAMES: Record<string, string> = { 'PRESENT': 'P', 'ABSENT': 'A', 'ON DUTY': 'OD', 'MEDICAL LEAVE': 'ML', 'CASUAL LEAVE': 'CL', 'DISCIPLINARY ACTION': 'DA', 'LATE COMER': 'LA' };

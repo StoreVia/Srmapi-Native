@@ -1,5 +1,5 @@
 import { parse } from 'node-html-parser';
-import { cellsOf, clean } from '../html';
+import { cellsOf, clean } from '../http/html';
 import type { Results } from '../types';
 
 export function parseResults(html: string): Results {

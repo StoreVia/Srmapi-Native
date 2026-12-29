@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ToastHost } from '@/components/ui/toast';
-import { startAnalytics, trackScreen } from '@/lib/analytics';
 import { session } from '@/portal/client';
-import { useStore } from '@/store/store';
+import { startAnalytics, trackScreen } from '@/shared/lib/analytics';
+import { useStore } from '@/shared/lib/store';
+import { ToastHost } from '@/shared/ui/toast';
 
 export default function RootLayout() {
   const { account } = useStore(session.state);

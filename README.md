@@ -17,16 +17,18 @@ Not owned, run or endorsed by SRM University AP.
 
 ## How it works
 
-| Folder | What it does |
+| Folder | What it holds |
 | --- | --- |
-| `src/portal` | Requests to the college site, sign in, session renewal and page readers |
-| `src/captcha` | Reads the sign in captcha on the phone |
-| `src/store` | Secure storage, saved pages, history and preferences |
-| `src/insights` | Owner analytics page |
-| `src/lib` | Attendance, CGPA, and calendar calculations |
-| `src/app` | Screens |
+| `src/app` | Routes only. Each file points to a screen |
+| `src/features` | One folder for each part of the app, such as `attendance` or `timetable`, with everything only it uses |
+| `src/records` | College pages kept on the phone, when they reload, and the attendance history |
+| `src/portal` | The college site: sign in, captcha, requests, page readers and submissions |
+| `src/storage` | Secure storage, files and preferences |
+| `src/shared` | Reusable parts that know nothing about a feature: `ui`, `lib` and `config` |
 
-A page is shown from the phone first and downloaded again when it is old, when you reload it, and, for the attendance code, marks and results pages, every time you open it. An open page also reloads by itself while the app is in front. The times are in `src/store/resources.ts`. When a request shows that the college site ended the session, the app signs in once in the background and repeats that request.
+A folder may only use the folders below it in this table. Lint checks this. [CONTRIBUTING.md](CONTRIBUTING.md#where-files-go) says where a new file goes.
+
+A page is shown from the phone first and downloaded again when it is old, when you reload it, and, for the attendance code, marks and results pages, every time you open it. An open page also reloads by itself while the app is in front. The times are in `src/records/resources.ts`. When a request shows that the college site ended the session, the app signs in once in the background and repeats that request.
 
 ## Run it
 

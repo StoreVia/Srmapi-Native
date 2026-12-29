@@ -1,5 +1,5 @@
 import { parse } from 'node-html-parser';
-import { clean } from '../html';
+import { clean } from '../http/html';
 import type { TodayRecord } from '../types';
 
 export function parseToday(html: string): TodayRecord[] {
