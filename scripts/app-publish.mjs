@@ -78,4 +78,4 @@ try {
 } catch {
   fail(`${version} is pushed but the build did not start. Run gh auth login, then start it from ${page}`);
 }
-console.log(`\nBuild started: ${page}\nWhen it finishes, ${version} goes to Google for review on the ${TRACK} track.`);
+console.log(`\nBuild started: ${page}\nWhen it finishes, ${version} goes to Google for review on the ${TRACK} track, and its GitHub release gets the Google Play link and the unsigned iPhone app.`);

@@ -6,7 +6,7 @@
 
 **Attendance, timetable, marks and CGPA for SRM University AP students**
 
-Free and open source. On Google Play for Android, and built from source for iPhone. No server in between.
+Free and open source. On Google Play for Android, with an unsigned iPhone build in [Releases](https://github.com/StoreVia/Srmapi-Native/releases). No server in between.
 
 <a href="https://play.google.com/store/apps/details?id=com.srmapi.app"><img src="docs/images/google-play.svg" height="48" alt="Open in Google Play"></a>
 

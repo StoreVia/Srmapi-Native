@@ -1,14 +1,16 @@
 # Development
 
-You need Node 22, and Android Studio or Xcode. The app uses native modules, so Expo Go does not work.
+You need Node 22 and Android Studio. The app uses native modules, so Expo Go does not work.
 
 ## Run the app
 
 1. Run `npm install`.
-2. Create your own Firebase project with the Android package `com.srmapi.app` and the iPhone bundle ID `com.srmapi.in`. Put its `google-services.json` and `GoogleService-Info.plist` in the project folder.
-3. Run `npm run android` or `npm run ios`.
+2. Create your own Firebase project with the Android package `com.srmapi.app`, and put its `google-services.json` in the project folder.
+3. Connect a phone or start an emulator, and run `npm run android`. It asks which device to use, installs the app and starts the dev server on port 4000.
 
-`android/` and `ios/` are generated from `app.json` and are not committed. The owner's private statistics page is optional and has [its own guide](owner-page.md).
+After that, `npm start` is enough until a native package or `app.json` changes. `npm run prebuild` updates the `android/` folder, which is generated from `app.json` and not committed. `npm run android:release` installs a release build.
+
+The iPhone app is not built locally. GitHub generates its project and builds it during a [release](publishing.md#iphone-app). The owner's private statistics page is optional and has [its own guide](owner-page.md).
 
 ## Check the code
 
