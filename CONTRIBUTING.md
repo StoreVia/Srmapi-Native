@@ -39,7 +39,7 @@ Never post your registration number, password, session ID, or a screenshot that 
 
 ## Files that must stay private
 
-Git ignores `credentials/`, `google-services.json`, `GoogleService-Info.plist` and `.env` files. Never add keys, passwords or signing files to a commit.
+Git ignores `google-services.json`, `GoogleService-Info.plist`, `.env` files except `.env.example`, and everything in `credentials/` except `example.keystore` and `example.signing.properties`. Never add keys, passwords or signing files to a commit.
 
 ## License
 

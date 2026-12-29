@@ -44,8 +44,8 @@ You need Node 22, and Android Studio or Xcode. The app uses native modules, so E
 
 ## Build for the Play Store
 
-1. Create `credentials/` in the project folder and put your upload keystore in it. Git ignores this folder. Keep a backup of it somewhere safe.
-2. Create `credentials/signing.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. `storeFile` is the file name inside `credentials/`.
+1. Put your upload keystore in `credentials/`. Git ignores everything in this folder except the two example files. Keep a backup of the keystore somewhere safe.
+2. Copy `credentials/example.signing.properties` to `credentials/signing.properties` and fill in your real values. `storeFile` is the file name inside `credentials/`. `credentials/example.keystore` only shows the format and must not be used to publish.
 3. Raise `version` and `android.versionCode` in `app.json`.
 4. Run `npm run bundle:play`. The bundle is written to `android/app/build/outputs/bundle/release/app-release.aab`.
 
@@ -78,7 +78,7 @@ The Analytics tab reads Google Analytics straight from the phone. The app holds 
 3. In Google Auth Platform, set up the consent screen. Choose the Personal audience if it is offered. With External, publish the app, because sign in expires every 7 days while it is in testing.
 4. In Google Auth Platform, open Clients and create an Android client with the package `com.srmapi.app` and the SHA-1 of the key that signs the build. Every signing key needs its own client: the debug key, your upload key and the Play app signing key.
 5. For iPhone, also create an iOS client with the bundle ID `com.srmapi.in` and copy its client ID to `extra.insights.iosClientId` in `app.json`.
-6. Put `EXPO_PUBLIC_OWNER_HASH=` and the SHA-256 hash of your registration number in capitals in `.env.local`. Without it nobody sees the tab.
+6. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_OWNER_HASH` to the SHA-256 hash of your registration number in capitals. Without it nobody sees the tab.
 7. Build the app again and tap Connect Google in the Analytics tab.
 
 Property and client IDs are not secrets.
