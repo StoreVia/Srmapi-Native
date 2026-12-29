@@ -1,0 +1,121 @@
+name: Play Store release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version name, must match app.json
+        required: true
+      notes:
+        description: Release notes (en-US)
+        required: true
+      track:
+        description: Play track, none only builds
+        type: choice
+        default: none
+        options: [none, production, beta, alpha, internal]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: play-store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cache Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          key: gradle-deps-${{ hashFiles('package-lock.json') }}
+          restore-keys: gradle-deps-
+
+      - name: Check version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$(node -p "require('./app.json').expo.version")" = "$VERSION" || { echo "::error::app.json has a different version"; exit 1; }
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --loglevel=error
+
+      - name: Check the code
+        run: npm run check
+
+      - name: Restore signing and Firebase files
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING: ${{ secrets.ANDROID_SIGNING_PROPERTIES }}
+          FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          for name in KEYSTORE SIGNING FIREBASE; do test -n "${!name}" || { echo "::error::The $name secret is missing"; exit 1; }; done
+          umask 077
+          mkdir -p credentials
+          printf '%s' "$SIGNING" > credentials/signing.properties
+          store=$(sed -n 's/^storeFile=//p' credentials/signing.properties | tr -d '\r')
+          printf '%s' "$KEYSTORE" | base64 -d > "credentials/$(basename "$store")"
+          printf '%s' "$FIREBASE" > google-services.json
+
+      - name: Generate the Android project
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the release bundle
+        working-directory: android
+        env:
+          EXPO_PUBLIC_OWNER_HASH: ${{ secrets.OWNER_HASH }}
+        run: >-
+          ./gradlew bundleRelease --no-daemon --console=plain --parallel
+          "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC"
+          -Dorg.gradle.workers.max=4
+
+      - name: Check the signature
+        run: |
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
+          ! keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep -q 'CN=Android Debug'
+
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          mkdir -p whatsnew
+          printf '%s' "$NOTES" > whatsnew/whatsnew-en-US
+
+      - name: Upload to Google Play
+        if: inputs.track != 'none'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.srmapi.app
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseName: ${{ inputs.version }}
+          track: ${{ inputs.track }}
+          status: completed
+          whatsNewDirectory: whatsnew
+
+      - name: Remove signing files
+        if: always()
+        run: rm -rf credentials google-services.json

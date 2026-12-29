@@ -1,0 +1,37 @@
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { ScrollView, TouchableOpacity } from 'react-native';
+import { createStyles } from '@/lib/scale';
+import { TAB_ICONS } from './tabIcons';
+import type { NavigationProps } from './tabs';
+
+export function SideBar({ tabs, active, onSelect }: NavigationProps) {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const height = useRef(0);
+  const position = tabs.findIndex(({ name }) => name === active);
+
+  const center = (index: number, animated: boolean) => {
+    if (index >= 0 && height.current) scroller.current?.scrollTo({ y: Math.max(0, styles.content.paddingVertical + index * (styles.item.height + styles.content.gap) + styles.item.height / 2 - height.current / 2), animated });
+  };
+
+  useEffect(() => center(position, true), [position]);
+
+  return (
+    <ScrollView ref={scroller} showsVerticalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.content} onLayout={event => { height.current = event.nativeEvent.layout.height; center(position, false); }}>
+      {tabs.map(({ name, label }) => {
+        const Icon = TAB_ICONS[name];
+        return (
+          <TouchableOpacity key={name} style={[styles.item, name === active && styles.active]} onPress={() => onSelect(name)} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: name === active }}>
+            <Icon size={20} color={name === active ? '#FFF' : '#64748B'} />
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const styles = createStyles({
+  bar: { flexGrow: 0, flexShrink: 0, width: 48, backgroundColor: '#FFF', borderRightWidth: 1, borderRightColor: '#E2E8F0' },
+  content: { alignItems: 'center', paddingVertical: 8, gap: 4 },
+  item: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  active: { backgroundColor: '#000' }
+});

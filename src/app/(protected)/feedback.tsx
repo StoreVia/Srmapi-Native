@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
+import { createStyles } from '@/lib/scale';
+import { CircleCheck, CircleX, Shuffle, Square, SquareCheck } from '@/components/ui/icons';
+import { Dialog } from '@/components/ui/Dialog';
+import { RecordNote } from '@/components/ui/RecordNote';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { toast } from '@/components/ui/toast';
+import comments from '@/data/comments.json';
+import { track } from '@/lib/analytics';
+import { toPortalError, type PortalError } from '@/portal/errors';
+import { checkComment, loadFeedbackPage, RATINGS, submitFeedback, type FeedbackPage, type FeedbackResult, type Rating } from '@/portal/feedback';
+
+function randomComment(): string {
+  return comments[Math.floor(Math.random() * comments.length)];
+}
+
+export default function FeedbackScreen() {
+  const [page, setPage] = useState<FeedbackPage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<PortalError | null>(null);
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [rating, setRating] = useState<Rating>(RATINGS[4]);
+  const [comment, setComment] = useState(randomComment);
+  const [confirming, setConfirming] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [results, setResults] = useState<FeedbackResult[]>([]);
+
+  const request = useCallback(() => loadFeedbackPage().then(setPage).catch((failure: unknown) => setError(toPortalError(failure))).finally(() => setLoading(false)), []);
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    return request();
+  };
+
+  useEffect(() => { void request(); }, [request]);
+
+  const subjects = page?.subjects ?? [];
+  const chosen = subjects.filter(subject => !skipped.includes(subject.id));
+  const problem = checkComment(comment);
+  const toggle = (id: string) => setSkipped(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+
+  const submit = async () => {
+    setConfirming(false);
+    if (!page || sending) return;
+    setSending(true);
+    setResults([]);
+    try {
+      const all = await submitFeedback(page, chosen, rating, comment, result => setResults(current => [...current, result]));
+      const done = all.filter(result => result.success).length;
+      track('feedback_submit', { submitted: done, failed: all.length - done });
+      if (done === all.length) toast.success(`Feedback submitted for ${done} subject${done === 1 ? '' : 's'}.`);
+      else toast.error(`${all.length - done} of ${all.length} subjects were not submitted. The reasons are listed below.`);
+      await load();
+    } catch (failure) {
+      toast.error(toPortalError(failure).message);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={loading && !!page} onRefresh={load} />}>
+      <ScreenHeader title="End Term Feedback" subtitle="Submits the same rating and comment for every ticked subject" loading={loading} onReload={sending ? undefined : load} />
+
+      {results.length ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Result</Text>
+          {results.map(({ subject, success, message }) => {
+            const Icon = success ? CircleCheck : CircleX;
+            return (
+              <View key={subject.id} style={styles.item}>
+                <Icon size={18} color={success ? '#16A34A' : '#DC2626'} />
+                <View style={styles.names}>
+                  <Text style={styles.name}>{subject.name}</Text>
+                  <Text style={success ? styles.good : styles.bad}>{message}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      <RecordNote empty={!subjects.length} loading={loading} error={error} emptyText="No subjects are waiting for feedback. The college site may not have opened it, or yours is already submitted." onRetry={load} />
+
+      {subjects.length ? (
+        <>
+          <View style={styles.card}>
+            <Text style={styles.section}>Subjects ({chosen.length} of {subjects.length})</Text>
+            {subjects.map(subject => {
+              const active = !skipped.includes(subject.id);
+              const Icon = active ? SquareCheck : Square;
+              return (
+                <TouchableOpacity key={subject.id} style={styles.item} onPress={() => toggle(subject.id)} disabled={sending} accessibilityRole="checkbox" accessibilityState={{ checked: active }}>
+                  <Icon size={20} color={active ? '#000' : '#94A3B8'} />
+                  <View style={styles.names}>
+                    <Text style={styles.name}>{subject.name}</Text>
+                    {subject.faculty ? <Text style={styles.faculty}>{subject.faculty}</Text> : null}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.section}>Rating</Text>
+            {RATINGS.map(option => (
+              <TouchableOpacity key={option.value} style={styles.item} onPress={() => setRating(option)} disabled={sending} accessibilityRole="radio" accessibilityState={{ checked: option === rating }}>
+                <View style={[styles.radio, option === rating && styles.radioActive]} />
+                <Text style={styles.name}>{option.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.commentHead}>
+              <Text style={styles.section}>Comment</Text>
+              <TouchableOpacity style={styles.shuffle} onPress={() => setComment(randomComment())} disabled={sending} hitSlop={8} accessibilityRole="button">
+                <Shuffle size={14} color="#2563EB" />
+                <Text style={styles.shuffleText}>Another</Text>
+              </TouchableOpacity>
+            </View>
+            <TextInput style={styles.input} value={comment} onChangeText={setComment} editable={!sending} multiline maxLength={500} textAlignVertical="top" />
+            {problem ? <Text style={styles.bad}>{problem}</Text> : null}
+          </View>
+
+          <TouchableOpacity style={[styles.button, (sending || !!problem || !chosen.length) && styles.buttonOff]} onPress={() => setConfirming(true)} disabled={sending || !!problem || !chosen.length} accessibilityRole="button">
+            {sending ? <><ActivityIndicator color="#FFF" /><Text style={styles.buttonText}>{results.length} of {chosen.length} done</Text></> : <Text style={styles.buttonText}>Submit feedback</Text>}
+          </TouchableOpacity>
+        </>
+      ) : null}
+
+      <Dialog visible={confirming} title="Submit feedback?" message={`"${rating.label}" with your comment will be sent for ${chosen.length} subject${chosen.length === 1 ? '' : 's'}. The college site does not let you change it afterwards.`} onClose={() => setConfirming(false)} cancelLabel="Cancel" confirmLabel="Submit" onConfirm={submit} />
+    </ScrollView>
+  );
+}
+
+const styles = createStyles({
+  content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
+  card: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F1F5F9', padding: 16, gap: 4 },
+  section: { fontSize: 13, fontWeight: '800', color: '#64748B' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  names: { flex: 1 },
+  name: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
+  faculty: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  good: { fontSize: 12, fontWeight: '600', color: '#15803D' },
+  bad: { fontSize: 12, fontWeight: '600', color: '#B91C1C' },
+  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: '#CBD5E1' },
+  radioActive: { borderWidth: 6, borderColor: '#000' },
+  commentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  shuffle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shuffleText: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
+  input: { minHeight: 84, marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#F8FAFC', padding: 12, fontSize: 14, color: '#0F172A' },
+  button: { flexDirection: 'row', gap: 10, height: 50, borderRadius: 14, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
+  buttonOff: { opacity: 0.5 },
+  buttonText: { color: '#FFF', fontSize: 14, fontWeight: '800' }
+});
