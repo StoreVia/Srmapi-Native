@@ -4,7 +4,7 @@ import { toPortalError } from '@/portal/http/errors';
 import { submitAttendanceCode, type CodeOutcome } from '@/portal/submissions/attendanceCode';
 import { load, useRecord } from '@/records/records';
 import { track } from '@/shared/lib/analytics';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
@@ -14,6 +14,8 @@ import { CodeInput } from '../components/CodeInput';
 type Notice = { good: boolean; text: string };
 
 export function AttendanceCodeScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const today = useRecord('today');
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
@@ -68,7 +70,7 @@ export function AttendanceCodeScreen() {
           <View style={styles.card}>
             <CodeInput value={code} onChange={setCode} onSubmit={submit} editable={!sending} />
             <TouchableOpacity style={[styles.button, sending && styles.buttonBusy]} onPress={submit} disabled={sending} accessibilityRole="button">
-              {sending ? <ActivityIndicator color="#FFF" /> : <Text style={styles.buttonText}>Submit Code</Text>}
+              {sending ? <ActivityIndicator color={colors.onSolid} /> : <Text style={styles.buttonText}>Submit Code</Text>}
             </TouchableOpacity>
             {notice ? <Text style={[styles.notice, notice.good ? styles.good : styles.bad]} accessibilityLiveRegion="polite">{notice.text}</Text> : null}
           </View>
@@ -89,22 +91,22 @@ export function AttendanceCodeScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
   top: { gap: 14 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#F1F5F9', gap: 12 },
-  button: { backgroundColor: '#000', height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.line, gap: 12 },
+  button: { backgroundColor: colors.solid, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   buttonBusy: { opacity: 0.7 },
-  buttonText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  buttonText: { color: colors.onSolid, fontWeight: '800', fontSize: 14 },
   notice: { fontSize: 13, fontWeight: '700', textAlign: 'center', lineHeight: 19 },
-  good: { color: '#15803D' },
-  bad: { color: '#B91C1C' },
-  section: { fontSize: 13, fontWeight: '800', color: '#64748B' },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#F1F5F9' },
+  good: { color: colors.successText },
+  bad: { color: colors.dangerText },
+  section: { fontSize: 13, fontWeight: '800', color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.line },
   rowText: { flex: 1, paddingRight: 10 },
-  subject: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  meta: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  subject: { fontSize: 13, fontWeight: '700', color: colors.text },
+  meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
   badge: { fontSize: 10, fontWeight: '800', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, overflow: 'hidden' },
-  present: { backgroundColor: '#DCFCE7', color: '#15803D' },
-  absent: { backgroundColor: '#FEE2E2', color: '#B91C1C' }
-});
+  present: { backgroundColor: colors.greenTone, color: colors.successText },
+  absent: { backgroundColor: colors.redTone, color: colors.dangerText }
+}));

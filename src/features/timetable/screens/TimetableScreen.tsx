@@ -3,7 +3,7 @@ import { RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native
 import { AttendanceCard, findMatchingSubject, toAttendanceShape } from '@/features/attendance';
 import { parsePeriod } from '@/portal/period';
 import { useRecord } from '@/records/records';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
@@ -14,6 +14,7 @@ import { DAYS, findDay, SLOTS, todayName } from '../lib/timetable';
 type Selected = { code: string; name: string; venue: string; day: string; slot: string };
 
 export function TimetableScreen() {
+  const styles = useStyles(sheet);
   const schedule = useRecord('schedule');
   const { value: attendance } = useRecord('attendance');
   const [selected, setSelected] = useState<Selected | null>(null);
@@ -80,25 +81,25 @@ export function TimetableScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
-  grid: { flexDirection: 'row', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#000' },
+  grid: { flexDirection: 'row', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.panelLine },
   days: { width: 48 },
   row: { flexDirection: 'row' },
-  head: { height: 30, width: 104, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000' },
+  head: { height: 30, width: 104, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.panel },
   dayHead: { width: 48 },
-  headText: { color: '#FFF', fontSize: 10, fontWeight: '900' },
-  day: { height: 78, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E5E5E5', backgroundColor: '#FFF' },
-  today: { backgroundColor: '#000' },
-  dayText: { fontSize: 11, fontWeight: '800', color: '#0F172A' },
-  todayText: { color: '#FFF' },
-  cell: { width: 104, height: 78, padding: 7, borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#E5E5E5', backgroundColor: '#FFF' },
-  cellEmpty: { backgroundColor: '#FAFAFA' },
-  cellToday: { backgroundColor: '#F1F5F9' },
-  code: { fontSize: 10, fontWeight: '900', color: '#000' },
-  name: { fontSize: 9, color: '#404040', marginTop: 2, fontWeight: '700', lineHeight: 12 },
-  venue: { fontSize: 9, fontWeight: '800', color: '#FFF', marginTop: 'auto', backgroundColor: '#000', paddingVertical: 2, textAlign: 'center', borderRadius: 4, overflow: 'hidden' },
+  headText: { color: colors.onPanel, fontSize: 10, fontWeight: '900' },
+  day: { height: 78, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  today: { backgroundColor: colors.solid },
+  dayText: { fontSize: 11, fontWeight: '800', color: colors.text },
+  todayText: { color: colors.onSolid },
+  cell: { width: 104, height: 78, padding: 7, borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  cellEmpty: { backgroundColor: colors.background },
+  cellToday: { backgroundColor: colors.soft },
+  code: { fontSize: 10, fontWeight: '900', color: colors.text },
+  name: { fontSize: 9, color: colors.body, marginTop: 2, fontWeight: '700', lineHeight: 12 },
+  venue: { fontSize: 9, fontWeight: '800', color: colors.onSolid, marginTop: 'auto', backgroundColor: colors.solid, paddingVertical: 2, textAlign: 'center', borderRadius: 4, overflow: 'hidden' },
   sheet: { padding: 20, gap: 10 },
-  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  sheetMeta: { fontSize: 12, fontWeight: '700', color: '#64748B' }
-});
+  sheetTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+  sheetMeta: { fontSize: 12, fontWeight: '700', color: colors.muted }
+}));

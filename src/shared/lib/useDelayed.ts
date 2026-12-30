@@ -1,0 +1,12 @@
+import { useEffect, useState } from 'react';
+
+export function useDelayed(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return settled;
+}

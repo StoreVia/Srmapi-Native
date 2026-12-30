@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name=".NextClassWidget" android:exported="false" android:label="@string/srmapi_widget_next">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/srmapi_widget_next" />
+    </receiver>
+    <receiver android:name=".TimetableWidget" android:exported="false" android:label="@string/srmapi_widget_timetable">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/srmapi_widget_timetable" />
+    </receiver>
+    <receiver android:name=".AttendanceWidget" android:exported="false" android:label="@string/srmapi_widget_attendance">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/srmapi_widget_attendance" />
+    </receiver>
+    <receiver android:name=".FilesWidget" android:exported="false" android:label="@string/srmapi_widget_files">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/srmapi_widget_files" />
+    </receiver>
+  </application>
+</manifest>

@@ -8,7 +8,7 @@ const REPOSITORY = 'StoreVia/Srmapi-Native';
 const WORKFLOW = 'play-release.yml';
 const TRACK = 'production';
 const DEFAULT_NOTE = 'General bug fixes and stability improvements.';
-const FILES = ['app.json', 'package.json', 'package-lock.json'];
+const FILES = ['app.json', 'package.json', 'package-lock.json', 'changelog.json'];
 
 const root = join(import.meta.dirname, '..');
 const read = file => readFileSync(join(root, file), 'utf8');
@@ -52,7 +52,8 @@ const versionCode = released ? currentCode + 1 : currentCode;
 console.log(`\nRelease notes, one point per line. Press Enter on an empty line to finish.\nThis line is always added: ${DEFAULT_NOTE}`);
 const points = [];
 for (let line = await ask('  • '); line; line = await ask('  • ')) points.push(line.replace(/^[•\-*]\s*/, ''));
-const notes = [`What's new in ${version}`, '', ...[...points, DEFAULT_NOTE].map(point => `• ${point}`)].join('\n');
+const changes = [...points, DEFAULT_NOTE];
+const notes = [`What's new in ${version}`, '', ...changes.map(point => `• ${point}`)].join('\n');
 if (notes.length > 500) fail(`the release notes are ${notes.length} characters, Google Play allows 500`);
 
 console.log(`\nVersion      : ${currentVersion} → ${version}\nVersion code : ${currentCode} → ${versionCode}\nTrack        : ${TRACK}\n\n${notes}\n`);
@@ -60,6 +61,7 @@ const confirmed = (await ask('Publish this release? (y/N) ')).toLowerCase() === 
 prompt.close();
 if (!confirmed) fail('cancelled, nothing changed');
 
+write('changelog.json', JSON.stringify([{ version, notes: changes }, ...JSON.parse(read('changelog.json')).filter(release => release.version !== version)], null, 2));
 if (version !== currentVersion || versionCode !== currentCode) {
   write('app.json', read('app.json').replace(/("version":\s*")[^"]+/, `$1${version}`).replace(/("versionCode":\s*)\d+/, `$1${versionCode}`));
   write('package.json', read('package.json').replace(/("version":\s*")[^"]+/, `$1${version}`));
@@ -67,8 +69,8 @@ if (version !== currentVersion || versionCode !== currentCode) {
   lock.version = version;
   lock.packages[''].version = version;
   write('package-lock.json', `${JSON.stringify(lock, null, 2)}\n`);
-  git('commit', '-m', `Release ${version}`, '--', ...FILES);
 }
+git('commit', '-m', `Release ${version}`, '--', ...FILES);
 git('tag', `v${version}`);
 git('push', '--atomic', 'origin', 'main', `v${version}`);
 

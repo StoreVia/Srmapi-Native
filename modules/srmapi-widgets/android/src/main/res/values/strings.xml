@@ -1,0 +1,10 @@
+<resources>
+  <string name="srmapi_widget_next">Srmapi Next class</string>
+  <string name="srmapi_widget_next_about">The class you are in or the next one, with its room and time</string>
+  <string name="srmapi_widget_timetable">Srmapi Timetable</string>
+  <string name="srmapi_widget_timetable_about">Every class of the day</string>
+  <string name="srmapi_widget_attendance">Srmapi Attendance</string>
+  <string name="srmapi_widget_attendance_about">Every subject with its attendance and the classes you can skip</string>
+  <string name="srmapi_widget_files">Srmapi Files</string>
+  <string name="srmapi_widget_files_about">Your subjects, each opening its papers and notes</string>
+</resources>

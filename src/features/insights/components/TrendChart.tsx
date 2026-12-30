@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 import { formatPeriod } from '../lib/dates';
 import type { Point } from '../lib/report';
@@ -18,6 +18,7 @@ const MIN_BAR = 10;
 const MAX_BAR = 24;
 
 export function TrendChart({ points, measure, unit }: TrendChartProps) {
+  const styles = useStyles(sheet);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -56,15 +57,15 @@ export function TrendChart({ points, measure, unit }: TrendChartProps) {
   );
 }
 
-const styles = createStyles({
-  value: { fontSize: 22, fontWeight: '900', color: '#0F172A' },
-  unit: { fontSize: 12, fontWeight: '600', color: '#64748B' },
+const sheet = createThemedStyles(colors => ({
+  value: { fontSize: 22, fontWeight: '900', color: colors.text },
+  unit: { fontSize: 12, fontWeight: '600', color: colors.muted },
   frame: { marginTop: 12, minHeight: HEIGHT + 40 },
-  top: { fontSize: 10, fontWeight: '600', color: '#94A3B8', borderBottomWidth: 1, borderBottomColor: '#F1F5F9', paddingBottom: 2 },
-  bars: { height: HEIGHT, flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#CBD5E1' },
+  top: { fontSize: 10, fontWeight: '600', color: colors.faint, borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 2 },
+  bars: { height: HEIGHT, flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.disabled },
   slot: { height: HEIGHT, justifyContent: 'flex-end', alignItems: 'center' },
-  bar: { backgroundColor: '#2563EB', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  bar: { backgroundColor: colors.solid, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   faded: { opacity: 0.45 },
   ends: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  end: { fontSize: 10, fontWeight: '600', color: '#94A3B8' }
-});
+  end: { fontSize: 10, fontWeight: '600', color: colors.faint }
+}));

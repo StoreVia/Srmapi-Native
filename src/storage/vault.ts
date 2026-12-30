@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { MAX_SAVED_ACCOUNTS } from '@/shared/config/app';
+import { forgetIdentity } from './identity';
 
 export interface Credentials {
   username: string;
@@ -100,5 +101,6 @@ export function nameAccount(username: string, studentName: string): void {
 }
 
 export function removeAccount(username: string): SavedAccount[] {
+  forgetIdentity(username);
   return keepAccounts(getSavedAccounts().filter(item => !sameAccount(item.username, username)));
 }

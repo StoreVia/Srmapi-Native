@@ -1,11 +1,11 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { startRoute } from '@/features/navigation';
 import { APP_NAME } from '@/shared/config/app';
 import { createStyles, MAX_FONT_SCALE } from '@/shared/lib/scale';
 import { Text } from '@/shared/ui/Text';
 import { ArrowRight, Calculator, Calendar, CalendarCheck, Clock, QrCode } from '@/shared/ui/icons';
-import { getPreferences } from '@/storage/preferences';
 
 const FEATURES = [
   { icon: CalendarCheck, title: 'Bunk management', text: 'See your attendance and plan your bunks' },
@@ -33,7 +33,7 @@ export function LandingScreen() {
           </View>
         </View>
       ))}
-      <TouchableOpacity style={styles.button} onPress={() => router.push(getPreferences().navigationChosen ? '/login' : '/navigation')} accessibilityRole="button">
+      <TouchableOpacity style={styles.button} onPress={() => router.push(startRoute(false, 1))} accessibilityRole="button">
         <Text style={styles.buttonText}>Login</Text>
         <ArrowRight size={20} color="#000" />
       </TouchableOpacity>

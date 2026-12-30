@@ -1,11 +1,12 @@
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useRecord } from '@/records/records';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
 
 export function SubjectsScreen() {
+  const styles = useStyles(sheet);
   const { value, savedAt, loading, error, refresh } = useRecord('schedule');
   const subjects = value?.subjects ?? [];
 
@@ -34,13 +35,13 @@ export function SubjectsScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
   top: { gap: 12 },
-  card: { backgroundColor: '#FFF', padding: 16, borderRadius: 15, borderWidth: 1, borderColor: '#F1F5F9' },
-  code: { fontSize: 11, fontWeight: '800', color: '#64748B' },
-  name: { fontSize: 13, fontWeight: '700', color: '#1E293B', marginTop: 2 },
-  meta: { fontSize: 11, color: '#94A3B8', marginTop: 4 },
-  faculty: { fontSize: 12, fontWeight: '600', color: '#475569', marginTop: 8 },
-  room: { alignSelf: 'flex-start', backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginTop: 8, fontSize: 10, fontWeight: '700', color: '#475569', overflow: 'hidden' }
-});
+  card: { backgroundColor: colors.card, padding: 16, borderRadius: 15, borderWidth: 1, borderColor: colors.line },
+  code: { fontSize: 11, fontWeight: '800', color: colors.muted },
+  name: { fontSize: 13, fontWeight: '700', color: colors.text, marginTop: 2 },
+  meta: { fontSize: 11, color: colors.faint, marginTop: 4 },
+  faculty: { fontSize: 12, fontWeight: '600', color: colors.body, marginTop: 8 },
+  room: { alignSelf: 'flex-start', backgroundColor: colors.soft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginTop: 8, fontSize: 10, fontWeight: '700', color: colors.body, overflow: 'hidden' }
+}));

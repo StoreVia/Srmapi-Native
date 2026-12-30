@@ -25,14 +25,17 @@ export function findDay(timetable: TimetableDay[], day: string): TimetableDay | 
   return timetable.find(item => item.day.toLowerCase() === day.toLowerCase());
 }
 
-export function currentClasses(timetable: TimetableDay[], now: Date): { ongoing: ClassPeriod | null; upcoming: ClassPeriod | null } {
-  const today = todayName(now);
-  const subjects = today ? findDay(timetable, today)?.subjects ?? [] : [];
-  const time = now.getHours() * 60 + now.getMinutes();
-  const periods = SLOTS.map((slot, index): ClassPeriod => {
+export function classesOn(timetable: TimetableDay[], day: string): ClassPeriod[] {
+  const subjects = day ? findDay(timetable, day)?.subjects ?? [] : [];
+  return SLOTS.map((slot, index): ClassPeriod => {
     const [start, end] = slot.split('-').map(minutes);
     return { ...parsePeriod(subjects[index]), slot, start, end };
   }).filter(period => period.code);
+}
+
+export function currentClasses(timetable: TimetableDay[], now: Date): { ongoing: ClassPeriod | null; upcoming: ClassPeriod | null } {
+  const time = now.getHours() * 60 + now.getMinutes();
+  const periods = classesOn(timetable, todayName(now));
   return { ongoing: periods.find(period => time >= period.start && time < period.end) ?? null, upcoming: periods.find(period => period.start > time) ?? null };
 }
 

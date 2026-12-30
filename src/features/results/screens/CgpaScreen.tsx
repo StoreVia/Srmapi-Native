@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { Plus, RotateCcw } from '@/shared/ui/icons';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
@@ -10,6 +10,8 @@ import { SubjectRow } from '../components/SubjectRow';
 import { useCgpaCalculator } from '../hooks/useCgpaCalculator';
 
 export function CgpaScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const { subjects, manualMode, setManualMode, semesterLabel, currentCGPA, projectedCGPA, sgpa, diff, totalCredits, gradedCount, historyMissing, savedAt, loading, refresh, setGrade, renameSubject, changeCredits, stepGrade, addSubject, removeSubject, resetGrades } = useCgpaCalculator();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedSubject = subjects.find(s => s.id === selectedId);
@@ -52,15 +54,13 @@ export function CgpaScreen() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {gradedCount > 0 && (
               <TouchableOpacity style={styles.iconBtn} onPress={resetGrades}>
-                <RotateCcw size={15} color="#475569" strokeWidth={2.5} />
+                <RotateCcw size={15} color={colors.body} strokeWidth={2.5} />
               </TouchableOpacity>
             )}
-            {manualMode && (
-              <TouchableOpacity style={styles.addBtn} onPress={addSubject}>
-                <Plus size={14} color="#FFF" strokeWidth={3} />
-                <Text style={styles.addBtnText}>Add</Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity style={styles.addBtn} onPress={addSubject} accessibilityRole="button" accessibilityLabel="Add a subject">
+              <Plus size={14} color={colors.onSolid} strokeWidth={3} />
+              <Text style={styles.addBtnText}>Add subject</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -73,11 +73,11 @@ export function CgpaScreen() {
           {subjects.length === 0 && (
             <View style={styles.empty}>
               <Text style={styles.emptyText}>
-                {manualMode ? 'Tap Add to enter your subjects.' : 'No subjects found for this semester.'}
+                {manualMode ? 'Tap Add subject to enter your subjects.' : 'No subjects found for this semester. Tap Add subject to enter your own.'}
               </Text>
             </View>
           )}
-          {subjects.map(item => <SubjectRow key={item.id} subject={item} editable={manualMode} onRename={name => renameSubject(item.id, name)} onChangeCredits={delta => changeCredits(item.id, delta)} onRemove={() => removeSubject(item.id)} onStepGrade={delta => stepGrade(item, delta)} onPickGrade={() => setSelectedId(item.id)} />)}
+          {subjects.map(item => <SubjectRow key={item.id} subject={item} onRename={name => renameSubject(item.id, name)} onChangeCredits={delta => changeCredits(item.id, delta)} onRemove={() => removeSubject(item.id)} onStepGrade={delta => stepGrade(item, delta)} onPickGrade={() => setSelectedId(item.id)} />)}
         </View>
       </ScrollView>
 
@@ -86,24 +86,24 @@ export function CgpaScreen() {
   );
 }
 
-const styles = createStyles({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+const sheet = createThemedStyles(colors => ({
+  container: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 10, paddingVertical: 14 },
-  notice: { marginHorizontal: 10, marginTop: 12, backgroundColor: '#FEFCE8', borderWidth: 1, borderColor: '#FDE68A', borderRadius: 12, padding: 12 },
-  noticeText: { fontSize: 11, fontWeight: '600', color: '#A16207' },
+  notice: { marginHorizontal: 10, marginTop: 12, backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warningLine, borderRadius: 12, padding: 12 },
+  noticeText: { fontSize: 11, fontWeight: '600', color: colors.warningText },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10, marginTop: 18 },
-  segment: { flexDirection: 'row', backgroundColor: '#E2E8F0', borderRadius: 10, padding: 3 },
+  segment: { flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3 },
   segmentBtn: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 8 },
-  segmentBtnActive: { backgroundColor: '#FFF', elevation: 1 },
-  segmentText: { fontSize: 12, fontWeight: '700', color: '#64748B' },
-  segmentTextActive: { color: '#0F172A' },
-  iconBtn: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E2E8F0', justifyContent: 'center', alignItems: 'center' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#000', paddingHorizontal: 12, height: 34, borderRadius: 10 },
-  addBtnText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
+  segmentBtnActive: { backgroundColor: colors.solid },
+  segmentText: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  segmentTextActive: { color: colors.onSolid },
+  iconBtn: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.solid, paddingHorizontal: 12, height: 34, borderRadius: 10 },
+  addBtnText: { fontSize: 12, fontWeight: '700', color: colors.onSolid },
   listHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10, marginTop: 18, marginBottom: 10 },
-  sectionTitle: { fontSize: 13, fontWeight: '800', color: '#0F172A' },
-  sectionMeta: { fontSize: 11, fontWeight: '700', color: '#94A3B8' },
+  sectionTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
+  sectionMeta: { fontSize: 11, fontWeight: '700', color: colors.faint },
   subjectList: { gap: 10, paddingHorizontal: 10 },
-  empty: { backgroundColor: '#FFF', borderRadius: 14, padding: 20, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0', borderStyle: 'dashed' },
-  emptyText: { fontSize: 12, fontWeight: '600', color: '#94A3B8' }
-});
+  empty: { backgroundColor: colors.card, borderRadius: 14, padding: 20, alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed' },
+  emptyText: { fontSize: 12, fontWeight: '600', color: colors.faint }
+}));

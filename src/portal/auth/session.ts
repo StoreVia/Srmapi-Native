@@ -24,8 +24,10 @@ export interface Session {
   state: Store<SessionState>;
   restore: () => void;
   signIn: (credentials: Credentials) => Promise<void>;
+  verify: (credentials: Credentials) => Promise<void>;
   switchTo: (credentials: Credentials) => void;
   renew: () => Promise<void>;
+  sessionId: (stale?: string) => Promise<string>;
   signOut: () => void;
   request: (request: SessionRequest) => Promise<PortalResponse>;
 }
@@ -112,6 +114,9 @@ export function createSession({ send, login, vault, now = Date.now }: SessionDep
       vault.keepSession(session);
       activate(next, session);
     },
+    verify: async (next) => {
+      await login(next.username, next.password);
+    },
     switchTo: (next) => {
       vault.keepCredentials(next);
       vault.keepSession(null);
@@ -119,6 +124,12 @@ export function createSession({ send, login, vault, now = Date.now }: SessionDep
     },
     renew: async () => {
       await (renewal ?? open());
+    },
+    sessionId: async (stale) => {
+      const started = epoch;
+      const id = await (stale ? replace(stale) : live?.id ?? replace(null));
+      if (started !== epoch) throw new PortalError('cancelled');
+      return id;
     },
     signOut: () => {
       vault.clear();

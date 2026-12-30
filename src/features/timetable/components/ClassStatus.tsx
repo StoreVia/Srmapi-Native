@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import type { TimetableDay } from '@/portal/types';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 import { countdown, currentClasses, type ClassPeriod } from '../lib/timetable';
 
@@ -12,6 +12,7 @@ interface ClassStatusProps {
 }
 
 export function ClassStatus({ timetable, names }: ClassStatusProps) {
+  const styles = useStyles(sheet);
   const [now, setNow] = useState(() => new Date());
 
   useFocusEffect(useCallback(() => {
@@ -40,13 +41,13 @@ export function ClassStatus({ timetable, names }: ClassStatusProps) {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   row: { flexDirection: 'row', gap: 10 },
-  card: { flex: 1, padding: 12, backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E5E5', minHeight: 88 },
-  active: { borderColor: '#000', borderWidth: 2 },
+  card: { flex: 1, padding: 12, backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.border, minHeight: 88 },
+  active: { borderColor: colors.solid, borderWidth: 2 },
   head: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  label: { flexShrink: 1, fontSize: 10, fontWeight: '800', color: '#737373' },
-  timer: { fontSize: 10, fontWeight: '800', color: '#000', backgroundColor: '#E5E5E5', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
-  title: { fontSize: 12, fontWeight: '800', color: '#000', lineHeight: 16 },
-  meta: { fontSize: 10, color: '#737373', marginTop: 4, fontWeight: '700' }
-});
+  label: { flexShrink: 1, fontSize: 10, fontWeight: '800', color: colors.muted },
+  timer: { fontSize: 10, fontWeight: '800', color: colors.text, backgroundColor: colors.soft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
+  title: { fontSize: 12, fontWeight: '800', color: colors.text, lineHeight: 16 },
+  meta: { fontSize: 10, color: colors.muted, marginTop: 4, fontWeight: '700' }
+}));

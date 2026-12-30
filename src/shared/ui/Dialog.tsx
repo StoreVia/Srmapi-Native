@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { createStyles } from '../lib/scale';
+import { createThemedStyles, useStyles } from '../theme/styles';
 import { Text } from './Text';
 
 interface DialogProps {
@@ -15,6 +15,7 @@ interface DialogProps {
 }
 
 export function Dialog({ visible, title, message, onClose, children, confirmLabel, onConfirm, cancelLabel = 'Close' }: DialogProps) {
+  const styles = useStyles(sheet);
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
@@ -33,14 +34,14 @@ export function Dialog({ visible, title, message, onClose, children, confirmLabe
   );
 }
 
-const styles = createStyles({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
-  card: { backgroundColor: '#FFF', width: '86%', maxWidth: 420, maxHeight: '80%', padding: 22, borderRadius: 24 },
-  title: { fontSize: 18, fontWeight: '900', color: '#0F172A' },
-  message: { fontSize: 13, color: '#64748B', lineHeight: 19, marginTop: 6 },
+const sheet = createThemedStyles(colors => ({
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center' },
+  card: { backgroundColor: colors.card, width: '86%', maxWidth: 420, maxHeight: '80%', padding: 22, borderRadius: 24 },
+  title: { fontSize: 18, fontWeight: '900', color: colors.text },
+  message: { fontSize: 13, color: colors.muted, lineHeight: 19, marginTop: 6 },
   actions: { flexDirection: 'row', gap: 12, marginTop: 18 },
-  cancel: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center' },
-  cancelText: { color: '#475569', fontWeight: '800', fontSize: 13 },
-  confirm: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#000', alignItems: 'center' },
-  confirmText: { color: '#FFF', fontWeight: '800', fontSize: 13 }
-});
+  cancel: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: colors.soft, alignItems: 'center' },
+  cancelText: { color: colors.body, fontWeight: '800', fontSize: 13 },
+  confirm: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: colors.solid, alignItems: 'center' },
+  confirmText: { color: colors.onSolid, fontWeight: '800', fontSize: 13 }
+}));

@@ -1,0 +1,1 @@
+export { classesOn, DAYS } from './lib/timetable';

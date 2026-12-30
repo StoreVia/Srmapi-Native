@@ -1,5 +1,5 @@
 import { TouchableOpacity, View } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { Text } from '@/shared/ui/Text';
 import { GRADE_POINTS } from '../lib/gpa';
@@ -13,6 +13,8 @@ interface GradeSheetProps {
 }
 
 export function GradeSheet({ visible, subject, onSelect, onClose }: GradeSheetProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   return (
     <BottomSheet visible={visible} onClose={onClose} style={styles.sheet}>
       <Text style={styles.modalTitle}>Select Grade</Text>
@@ -20,15 +22,15 @@ export function GradeSheet({ visible, subject, onSelect, onClose }: GradeSheetPr
       <View style={styles.gradeGrid}>
         {Object.entries(GRADE_POINTS).map(([g, pts]) => {
           const active = subject?.grade === g;
-          const colors = gradeColor(g);
+          const tone = colors[gradeColor(g).text];
           return (
             <TouchableOpacity
               key={g}
-              style={[styles.gradeOption, active && { backgroundColor: colors.text, borderColor: colors.text }]}
+              style={[styles.gradeOption, active && { backgroundColor: tone, borderColor: tone }]}
               onPress={() => onSelect(g)}
             >
-              <Text style={[styles.gradeOptionText, { color: active ? '#FFF' : colors.text }]}>{g}</Text>
-              <Text style={[styles.gradeOptionPts, active && { color: '#FFF' }]}>{pts}</Text>
+              <Text style={[styles.gradeOptionText, { color: active ? colors.onSolid : tone }]}>{g}</Text>
+              <Text style={[styles.gradeOptionPts, active && { color: colors.onSolid }]}>{pts}</Text>
             </TouchableOpacity>
           );
         })}
@@ -46,14 +48,14 @@ export function GradeSheet({ visible, subject, onSelect, onClose }: GradeSheetPr
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   sheet: { padding: 24 },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A', marginBottom: 4 },
-  modalSub: { fontSize: 12, color: '#94A3B8', fontWeight: '600', marginBottom: 20 },
+  modalTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginBottom: 4 },
+  modalSub: { fontSize: 12, color: colors.faint, fontWeight: '600', marginBottom: 20 },
   gradeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  gradeOption: { width: '22%', flexGrow: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0', gap: 2 },
+  gradeOption: { width: '22%', flexGrow: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, gap: 2 },
   gradeOptionText: { fontSize: 16, fontWeight: '900' },
-  gradeOptionPts: { fontSize: 10, fontWeight: '600', color: '#94A3B8' },
-  cancelBtn: { backgroundColor: '#F1F5F9', paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
-  cancelText: { color: '#475569', fontWeight: '700', fontSize: 13 }
-});
+  gradeOptionPts: { fontSize: 10, fontWeight: '600', color: colors.faint },
+  cancelBtn: { backgroundColor: colors.soft, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
+  cancelText: { color: colors.body, fontWeight: '700', fontSize: 13 }
+}));

@@ -1,10 +1,11 @@
 import { ScrollView, TouchableOpacity } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 import { useCenteredTab } from '../hooks/useCenteredTab';
 import type { NavigationProps } from '../types';
 
 export function TopBar({ tabs, active, onSelect }: NavigationProps) {
+  const styles = useStyles(sheet);
   const { scroller, onBarLayout, onTabLayout } = useCenteredTab(active);
 
   return (
@@ -18,11 +19,11 @@ export function TopBar({ tabs, active, onSelect }: NavigationProps) {
   );
 }
 
-const styles = createStyles({
-  bar: { flexGrow: 0, flexShrink: 0, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+const sheet = createThemedStyles(colors => ({
+  bar: { flexGrow: 0, flexShrink: 0, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line },
   content: { paddingHorizontal: 10, paddingVertical: 8, gap: 4 },
   tab: { alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14 },
-  active: { backgroundColor: '#000' },
-  text: { fontSize: 12, fontWeight: '800', color: '#64748B' },
-  activeText: { color: '#FFF' }
-});
+  active: { backgroundColor: colors.solid },
+  text: { fontSize: 12, fontWeight: '800', color: colors.muted },
+  activeText: { color: colors.onSolid }
+}));

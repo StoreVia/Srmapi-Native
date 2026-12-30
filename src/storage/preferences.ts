@@ -5,6 +5,7 @@ export type SortOrder = 'default' | 'asc' | 'desc';
 export type StartPage = 'last' | 'attendance' | 'timetable' | 'submit-code';
 
 export type Navigation = 'bottom' | 'top' | 'sidebar';
+export type Theme = 'dark' | 'light' | 'system';
 
 export interface Preferences {
   attendanceSort: SortOrder;
@@ -12,14 +13,17 @@ export interface Preferences {
   lastPage: string;
   navigation: Navigation;
   navigationChosen: boolean;
+  theme: Theme;
+  themeChosen: boolean;
 }
 
-const defaults: Preferences = { attendanceSort: 'default', startPage: 'last', lastPage: 'attendance', navigation: 'bottom', navigationChosen: false };
+const defaults: Preferences = { attendanceSort: 'default', startPage: 'last', lastPage: 'attendance', navigation: 'bottom', navigationChosen: false, theme: 'dark', themeChosen: false };
 const NAVIGATIONS: Navigation[] = ['bottom', 'top', 'sidebar'];
+const THEMES: Theme[] = ['dark', 'light', 'system'];
 
 function restore(): Preferences {
   const saved = { ...defaults, ...readJson<Partial<Preferences>>('document', [], 'preferences') };
-  return NAVIGATIONS.includes(saved.navigation) ? saved : { ...saved, navigation: defaults.navigation };
+  return { ...saved, navigation: NAVIGATIONS.includes(saved.navigation) ? saved.navigation : defaults.navigation, theme: THEMES.includes(saved.theme) ? saved.theme : defaults.theme };
 }
 
 const store = createStore<Preferences>(restore());

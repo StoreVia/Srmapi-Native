@@ -84,6 +84,16 @@ describe('session', () => {
     expect(login).toHaveBeenCalledTimes(1);
   });
 
+  it('gives the session to a trusted caller and replaces one that ended', async () => {
+    const { session, login } = setup();
+    await expect(session.sessionId()).resolves.toBe('old');
+    await expect(session.sessionId('old')).resolves.toBe('fresh');
+    await expect(session.sessionId('old')).resolves.toBe('fresh');
+    expect(login).toHaveBeenCalledTimes(1);
+    session.signOut();
+    await expect(session.sessionId()).rejects.toMatchObject({ kind: 'signedOut' });
+  });
+
   it('drops answers that arrive after signing out', async () => {
     const { session, send } = setup({ id: 'fresh', usedAt: 0 });
     let release: (response: PortalResponse) => void = () => undefined;
@@ -92,5 +102,14 @@ describe('session', () => {
     session.signOut();
     release(answer('<p>data</p>'));
     await expect(pending).rejects.toMatchObject({ kind: 'cancelled' });
+  });
+
+  it('checks another account without leaving the current one', async () => {
+    const { session, login, saved } = setup();
+    await session.verify({ username: 'AP00000000001', password: 'other' });
+    login.mockRejectedValueOnce(new PortalError('credentials'));
+    await expect(session.verify({ username: 'AP00000000002', password: 'wrong' })).rejects.toMatchObject({ kind: 'credentials' });
+    expect(session.state.get()).toEqual({ account: 'AP00000000000', rejected: false });
+    expect(saved).toEqual({ credentials: { username: 'AP00000000000', password: 'secret' }, session: { id: 'old', usedAt: 0 } });
   });
 });

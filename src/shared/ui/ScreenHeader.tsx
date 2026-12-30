@@ -1,31 +1,35 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { describeAge } from '../lib/dates';
-import { createStyles } from '../lib/scale';
+import { createThemedStyles, useColors, useStyles } from '../theme/styles';
 import { Text } from './Text';
-import { RotateCw } from './icons';
+import { ArrowLeft, RotateCw } from './icons';
 
 interface ScreenHeaderProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   savedAt?: number;
   loading?: boolean;
   onReload?: () => void;
+  onBack?: () => void;
   children?: ReactNode;
 }
 
-export function ScreenHeader({ title, subtitle, savedAt, loading = false, onReload, children }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, savedAt, loading = false, onReload, onBack, children }: ScreenHeaderProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const detail = subtitle ?? (savedAt ? describeAge(savedAt) : '');
   return (
     <View style={styles.row}>
+      {onBack ? <TouchableOpacity onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back"><ArrowLeft size={22} color={colors.text} /></TouchableOpacity> : null}
       <View style={styles.titles}>
-        <Text style={styles.title} accessibilityRole="header">{title}</Text>
-        {detail ? <Text style={styles.detail}>{detail}</Text> : null}
+        {title ? <Text style={styles.title} accessibilityRole="header">{title}</Text> : null}
+        {detail ? <Text style={[styles.detail, !!title && styles.under]}>{detail}</Text> : null}
       </View>
       {children}
       {onReload ? (
         <TouchableOpacity style={styles.reload} onPress={onReload} disabled={loading} hitSlop={8} accessibilityRole="button" accessibilityLabel="Reload">
-          {loading ? <ActivityIndicator size="small" color="#000" /> : <RotateCw size={14} color="#000" />}
+          {loading ? <ActivityIndicator size="small" color={colors.text} /> : <RotateCw size={14} color={colors.text} />}
           <Text style={styles.reloadText}>Reload</Text>
         </TouchableOpacity>
       ) : null}
@@ -33,11 +37,12 @@ export function ScreenHeader({ title, subtitle, savedAt, loading = false, onRelo
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   titles: { flexGrow: 1, flexShrink: 1, flexBasis: 130 },
-  title: { fontSize: 18, fontWeight: '800', color: '#1E293B' },
-  detail: { fontSize: 11, fontWeight: '600', color: '#94A3B8', marginTop: 2 },
-  reload: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, backgroundColor: '#F1F5F9', borderRadius: 16, borderWidth: 1, borderColor: '#E2E8F0' },
-  reloadText: { fontSize: 11, fontWeight: '700', color: '#1E293B' }
-});
+  title: { fontSize: 18, fontWeight: '800', color: colors.text },
+  detail: { fontSize: 11, fontWeight: '600', color: colors.faint },
+  under: { marginTop: 2 },
+  reload: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, backgroundColor: colors.soft, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  reloadText: { fontSize: 11, fontWeight: '700', color: colors.text }
+}));

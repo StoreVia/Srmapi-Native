@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { getIsoDateString, monthLabel } from '../lib/dates';
-import { createStyles } from '../lib/scale';
+import { createThemedStyles, useColors, useStyles } from '../theme/styles';
 import { BottomSheet } from './BottomSheet';
 import { Text } from './Text';
 import { ChevronLeft, ChevronRight } from './icons';
@@ -18,6 +18,8 @@ interface DateSheetProps {
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 export function DateSheet({ title, value, min = '', max = '9999', onClose, onSelect }: DateSheetProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const [month, setMonth] = useState(() => value.slice(0, 7));
   const [year, index] = month.split('-').map(Number);
   const offset = new Date(year, index - 1, 1).getDay();
@@ -30,9 +32,9 @@ export function DateSheet({ title, value, min = '', max = '9999', onClose, onSel
       <View style={styles.sheet}>
         <Text style={styles.title}>{title}</Text>
         <View style={styles.head}>
-          <TouchableOpacity onPress={() => move(-1)} disabled={month <= min.slice(0, 7)} hitSlop={10} accessibilityLabel="Previous month"><ChevronLeft size={22} color={month <= min.slice(0, 7) ? '#CBD5E1' : '#0F172A'} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => move(-1)} disabled={month <= min.slice(0, 7)} hitSlop={10} accessibilityLabel="Previous month"><ChevronLeft size={22} color={month <= min.slice(0, 7) ? colors.disabled : colors.text} /></TouchableOpacity>
           <Text style={styles.month}>{monthLabel(month)}</Text>
-          <TouchableOpacity onPress={() => move(1)} disabled={month >= max.slice(0, 7)} hitSlop={10} accessibilityLabel="Next month"><ChevronRight size={22} color={month >= max.slice(0, 7) ? '#CBD5E1' : '#0F172A'} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => move(1)} disabled={month >= max.slice(0, 7)} hitSlop={10} accessibilityLabel="Next month"><ChevronRight size={22} color={month >= max.slice(0, 7) ? colors.disabled : colors.text} /></TouchableOpacity>
         </View>
         <View style={styles.grid}>
           {WEEKDAYS.map(day => <Text key={day} style={styles.weekday}>{day}</Text>)}
@@ -47,16 +49,16 @@ export function DateSheet({ title, value, min = '', max = '9999', onClose, onSel
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   sheet: { padding: 20, gap: 12 },
-  title: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  title: { fontSize: 16, fontWeight: '800', color: colors.text },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  month: { fontSize: 14, fontWeight: '800', color: '#0F172A' },
+  month: { fontSize: 14, fontWeight: '800', color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  weekday: { width: '14.28%', textAlign: 'center', fontSize: 11, fontWeight: '700', color: '#94A3B8', paddingVertical: 6 },
+  weekday: { width: '14.28%', textAlign: 'center', fontSize: 11, fontWeight: '700', color: colors.faint, paddingVertical: 6 },
   cell: { width: '14.28%', height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  chosen: { backgroundColor: '#000' },
-  day: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  blocked: { color: '#CBD5E1' },
-  chosenText: { color: '#FFF', fontWeight: '800' }
-});
+  chosen: { backgroundColor: colors.solid },
+  day: { fontSize: 14, fontWeight: '600', color: colors.text },
+  blocked: { color: colors.disabled },
+  chosenText: { color: colors.onSolid, fontWeight: '800' }
+}));

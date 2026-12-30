@@ -1,7 +1,7 @@
 import { RefreshControl, ScrollView, View } from 'react-native';
 import type { Profile } from '@/portal/types';
 import { reload, useRecord } from '@/records/records';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
@@ -21,6 +21,8 @@ const FIELDS: { key: keyof Profile; label: string }[] = [
 ];
 
 export function ProfileScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const { value: profile, savedAt, loading, error } = useRecord('profile');
   const { value: photo } = useRecord('photo');
   const refresh = () => void reload('profile', 'photo');
@@ -32,7 +34,7 @@ export function ProfileScreen() {
       {profile ? (
         <View style={styles.card}>
           <View style={styles.head}>
-            {photo ? <ZoomableAvatar source={{ uri: photo }} style={styles.photo} caption={profile.studentName} /> : <View style={[styles.photo, styles.placeholder]}><User size={36} color="#64748B" /></View>}
+            {photo ? <ZoomableAvatar source={{ uri: photo }} style={styles.photo} caption={profile.studentName} /> : <View style={[styles.photo, styles.placeholder]}><User size={36} color={colors.muted} /></View>}
             <Text style={styles.name}>{profile.studentName}</Text>
           </View>
           {FIELDS.filter(({ key }) => profile[key]).map(({ key, label }) => (
@@ -47,14 +49,14 @@ export function ProfileScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, padding: 20, borderWidth: 1, borderColor: '#E2E8F0', gap: 14 },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 20, borderWidth: 1, borderColor: colors.border, gap: 14 },
   head: { alignItems: 'center', gap: 10 },
   photo: { width: 80, height: 80, borderRadius: 40 },
-  placeholder: { backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center' },
-  name: { fontSize: 16, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
+  placeholder: { backgroundColor: colors.soft, justifyContent: 'center', alignItems: 'center' },
+  name: { fontSize: 16, fontWeight: '800', color: colors.text, textAlign: 'center' },
   field: { gap: 2 },
-  label: { fontSize: 11, color: '#94A3B8', fontWeight: '700' },
-  value: { fontSize: 14, color: '#0F172A', fontWeight: '600' }
-});
+  label: { fontSize: 11, color: colors.faint, fontWeight: '700' },
+  value: { fontSize: 14, color: colors.text, fontWeight: '600' }
+}));

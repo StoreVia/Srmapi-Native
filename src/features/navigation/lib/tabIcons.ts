@@ -1,5 +1,5 @@
 import type { TabName } from '@/shared/config/tabs';
-import { Archive, BookOpen, Calculator, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, ClipboardList, Clock, GraduationCap, History, Info, MessageSquareText, QrCode, Settings, User, type LucideIcon } from '@/shared/ui/icons';
+import { BookOpen, Calculator, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, ClipboardList, Clock, DoorOpen, FolderOpen, GraduationCap, Info, MessageSquareText, QrCode, Settings, User, UsersRound, type LucideIcon } from '@/shared/ui/icons';
 
 export const TAB_ICONS: Record<TabName, LucideIcon> = {
   'attendance': CalendarCheck,
@@ -7,11 +7,12 @@ export const TAB_ICONS: Record<TabName, LucideIcon> = {
   'submit-code': QrCode,
   'hourly': Clock,
   'marks': ClipboardList,
-  'past-internals': Archive,
-  'semester-results': GraduationCap,
+  'compare': UsersRound,
+  'vacant': DoorOpen,
+  'faculty': GraduationCap,
   'cgpa': Calculator,
   'subjects': BookOpen,
-  'history': History,
+  'files': FolderOpen,
   'feedback': MessageSquareText,
   'calendar': CalendarRange,
   'profile': User,

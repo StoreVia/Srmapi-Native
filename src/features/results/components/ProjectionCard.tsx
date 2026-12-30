@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 
 interface ProjectionCardProps {
@@ -11,49 +11,35 @@ interface ProjectionCardProps {
 }
 
 export function ProjectionCard({ projected, current, sgpa, credits, diff }: ProjectionCardProps) {
+  const styles = useStyles(sheet);
+  const stats = [{ label: 'Current', value: current }, { label: 'SGPA', value: sgpa ?? '-' }, { label: 'Credits', value: credits }];
   return (
-    <View style={styles.hero}>
-      <View style={styles.heroTop}>
-        <View>
-          <Text style={styles.heroLabel}>PROJECTED CGPA</Text>
-          <Text style={styles.heroValue}>{projected}</Text>
-        </View>
-        {diff !== 0 && (
-          <View style={[styles.diffPill, { backgroundColor: diff > 0 ? '#16A34A' : '#DC2626' }]}>
-            <Text style={styles.diffText}>{diff > 0 ? '+' : ''}{diff.toFixed(2)}</Text>
-          </View>
-        )}
-      </View>
-      <View style={styles.heroStats}>
-        <View style={styles.heroStat}>
-          <Text style={styles.heroStatValue}>{current}</Text>
-          <Text style={styles.heroStatLabel}>Current CGPA</Text>
-        </View>
-        <View style={styles.heroDivider} />
-        <View style={styles.heroStat}>
-          <Text style={styles.heroStatValue}>{sgpa || '—'}</Text>
-          <Text style={styles.heroStatLabel}>Sem SGPA</Text>
-        </View>
-        <View style={styles.heroDivider} />
-        <View style={styles.heroStat}>
-          <Text style={styles.heroStatValue}>{credits}</Text>
-          <Text style={styles.heroStatLabel}>Credits</Text>
+    <View style={styles.card}>
+      <View style={styles.main}>
+        <Text style={styles.label}>Projected CGPA</Text>
+        <View style={styles.result}>
+          <Text style={styles.projected}>{projected}</Text>
+          {diff ? <Text style={[styles.change, diff < 0 && styles.lower]}>{diff > 0 ? '+' : ''}{diff.toFixed(2)}</Text> : null}
         </View>
       </View>
+      {stats.map(({ label, value }) => (
+        <View key={label} style={styles.stat}>
+          <Text style={styles.value}>{value}</Text>
+          <Text style={styles.label}>{label}</Text>
+        </View>
+      ))}
     </View>
   );
 }
 
-const styles = createStyles({
-  hero: { backgroundColor: '#0F172A', marginHorizontal: 10, borderRadius: 20, padding: 20, gap: 18 },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  heroLabel: { fontSize: 10, fontWeight: '800', color: '#94A3B8', letterSpacing: 1 },
-  heroValue: { fontSize: 44, fontWeight: '900', color: '#FFF', marginTop: 2 },
-  diffPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  diffText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
-  heroStats: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingVertical: 12 },
-  heroStat: { flex: 1, alignItems: 'center' },
-  heroStatValue: { fontSize: 17, fontWeight: '800', color: '#FFF' },
-  heroStatLabel: { fontSize: 10, fontWeight: '700', color: '#94A3B8', marginTop: 2 },
-  heroDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.12)' }
-});
+const sheet = createThemedStyles(colors => ({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: colors.panel },
+  main: { flex: 1 },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  projected: { fontSize: 24, fontWeight: '900', color: colors.onPanel },
+  change: { fontSize: 11, fontWeight: '800', color: colors.onFill, backgroundColor: colors.successFill, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, overflow: 'hidden' },
+  lower: { backgroundColor: colors.dangerFill },
+  stat: { alignItems: 'center' },
+  value: { fontSize: 14, fontWeight: '800', color: colors.onPanel },
+  label: { fontSize: 10, fontWeight: '700', color: colors.panelMuted }
+}));

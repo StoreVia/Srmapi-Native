@@ -3,7 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View }
 import { toPortalError, type PortalError } from '@/portal/http/errors';
 import { checkComment, loadFeedbackPage, RATINGS, submitFeedback, type FeedbackPage, type FeedbackResult, type Rating } from '@/portal/submissions/feedback';
 import { track } from '@/shared/lib/analytics';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { Dialog } from '@/shared/ui/Dialog';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
@@ -17,6 +17,8 @@ function randomComment(): string {
 }
 
 export function FeedbackScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const [page, setPage] = useState<FeedbackPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<PortalError | null>(null);
@@ -71,7 +73,7 @@ export function FeedbackScreen() {
             const Icon = success ? CircleCheck : CircleX;
             return (
               <View key={subject.id} style={styles.item}>
-                <Icon size={18} color={success ? '#16A34A' : '#DC2626'} />
+                <Icon size={18} color={success ? colors.success : colors.danger} />
                 <View style={styles.names}>
                   <Text style={styles.name}>{subject.name}</Text>
                   <Text style={success ? styles.good : styles.bad}>{message}</Text>
@@ -93,7 +95,7 @@ export function FeedbackScreen() {
               const Icon = active ? SquareCheck : Square;
               return (
                 <TouchableOpacity key={subject.id} style={styles.item} onPress={() => toggle(subject.id)} disabled={sending} accessibilityRole="checkbox" accessibilityState={{ checked: active }}>
-                  <Icon size={20} color={active ? '#000' : '#94A3B8'} />
+                  <Icon size={20} color={active ? colors.text : colors.faint} />
                   <View style={styles.names}>
                     <Text style={styles.name}>{subject.name}</Text>
                     {subject.faculty ? <Text style={styles.faculty}>{subject.faculty}</Text> : null}
@@ -117,7 +119,7 @@ export function FeedbackScreen() {
             <View style={styles.commentHead}>
               <Text style={styles.section}>Comment</Text>
               <TouchableOpacity style={styles.shuffle} onPress={() => setComment(randomComment())} disabled={sending} hitSlop={8} accessibilityRole="button">
-                <Shuffle size={14} color="#2563EB" />
+                <Shuffle size={14} color={colors.text} />
                 <Text style={styles.shuffleText}>Another</Text>
               </TouchableOpacity>
             </View>
@@ -126,7 +128,7 @@ export function FeedbackScreen() {
           </View>
 
           <TouchableOpacity style={[styles.button, (sending || !!problem || !chosen.length) && styles.buttonOff]} onPress={() => setConfirming(true)} disabled={sending || !!problem || !chosen.length} accessibilityRole="button">
-            {sending ? <><ActivityIndicator color="#FFF" /><Text style={styles.buttonText}>{results.length} of {chosen.length} done</Text></> : <Text style={styles.buttonText}>Submit feedback</Text>}
+            {sending ? <><ActivityIndicator color={colors.onSolid} /><Text style={styles.buttonText}>{results.length} of {chosen.length} done</Text></> : <Text style={styles.buttonText}>Submit feedback</Text>}
           </TouchableOpacity>
         </>
       ) : null}
@@ -136,23 +138,23 @@ export function FeedbackScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F1F5F9', padding: 16, gap: 4 },
-  section: { fontSize: 13, fontWeight: '800', color: '#64748B' },
+  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 4 },
+  section: { fontSize: 13, fontWeight: '800', color: colors.muted },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   names: { flex: 1 },
-  name: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  faculty: { fontSize: 11, color: '#64748B', marginTop: 2 },
-  good: { fontSize: 12, fontWeight: '600', color: '#15803D' },
-  bad: { fontSize: 12, fontWeight: '600', color: '#B91C1C' },
-  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: '#CBD5E1' },
-  radioActive: { borderWidth: 6, borderColor: '#000' },
+  name: { fontSize: 13, fontWeight: '700', color: colors.text },
+  faculty: { fontSize: 11, color: colors.muted, marginTop: 2 },
+  good: { fontSize: 12, fontWeight: '600', color: colors.successText },
+  bad: { fontSize: 12, fontWeight: '600', color: colors.dangerText },
+  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.disabled },
+  radioActive: { borderWidth: 6, borderColor: colors.solid },
   commentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   shuffle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  shuffleText: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
-  input: { minHeight: 84, marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#F8FAFC', padding: 12, fontSize: 14, color: '#0F172A' },
-  button: { flexDirection: 'row', gap: 10, height: 50, borderRadius: 14, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
+  shuffleText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  input: { minHeight: 84, marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, padding: 12, fontSize: 14, color: colors.text },
+  button: { flexDirection: 'row', gap: 10, height: 50, borderRadius: 14, backgroundColor: colors.solid, alignItems: 'center', justifyContent: 'center' },
   buttonOff: { opacity: 0.5 },
-  buttonText: { color: '#FFF', fontSize: 14, fontWeight: '800' }
-});
+  buttonText: { color: colors.onSolid, fontSize: 14, fontWeight: '800' }
+}));

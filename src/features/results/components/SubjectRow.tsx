@@ -1,5 +1,5 @@
 import { TouchableOpacity, View } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { ChevronDown, Minus, Plus, Trash2 } from '@/shared/ui/icons';
 import { Text, TextInput } from '@/shared/ui/Text';
 import { GRADE_POINTS } from '../lib/gpa';
@@ -7,7 +7,6 @@ import { gradeColor, type CalculatorSubject } from '../lib/grades';
 
 interface SubjectRowProps {
   subject: CalculatorSubject;
-  editable: boolean;
   onRename: (name: string) => void;
   onChangeCredits: (delta: number) => void;
   onRemove: () => void;
@@ -15,8 +14,11 @@ interface SubjectRowProps {
   onPickGrade: () => void;
 }
 
-export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRemove, onStepGrade, onPickGrade }: SubjectRowProps) {
-  const colors = subject.grade ? gradeColor(subject.grade) : null;
+export function SubjectRow({ subject, onRename, onChangeCredits, onRemove, onStepGrade, onPickGrade }: SubjectRowProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
+  const editable = !!subject.own;
+  const look = subject.grade ? gradeColor(subject.grade) : null;
   return (
     <View style={styles.subjectCard}>
       <View style={styles.subjectMain}>
@@ -24,7 +26,7 @@ export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRem
           <TextInput
             style={styles.subjectInput}
             placeholder="Subject name"
-            placeholderTextColor="#CBD5E1"
+            placeholderTextColor={colors.disabled}
             value={subject.name}
             onChangeText={onRename}
           />
@@ -35,11 +37,11 @@ export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRem
           {editable ? (
             <View style={styles.creditStepper}>
               <TouchableOpacity style={styles.stepBtn} onPress={() => onChangeCredits(-1)}>
-                <Minus size={11} color="#475569" strokeWidth={3} />
+                <Minus size={11} color={colors.body} strokeWidth={3} />
               </TouchableOpacity>
               <Text style={styles.creditValue}>{subject.credits} cr</Text>
               <TouchableOpacity style={styles.stepBtn} onPress={() => onChangeCredits(1)}>
-                <Plus size={11} color="#475569" strokeWidth={3} />
+                <Plus size={11} color={colors.body} strokeWidth={3} />
               </TouchableOpacity>
             </View>
           ) : (
@@ -49,7 +51,7 @@ export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRem
           )}
           {editable && (
             <TouchableOpacity style={styles.removeBtn} onPress={onRemove}>
-              <Trash2 size={13} color="#94A3B8" />
+              <Trash2 size={13} color={colors.faint} />
             </TouchableOpacity>
           )}
         </View>
@@ -60,24 +62,24 @@ export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRem
           disabled={subject.grade === 'F'}
           onPress={() => onStepGrade(-1)}
         >
-          <Minus size={12} color="#475569" strokeWidth={3} />
+          <Minus size={12} color={colors.body} strokeWidth={3} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[
             styles.gradeChip,
-            colors && { backgroundColor: colors.bg, borderColor: colors.border },
+            look && { backgroundColor: colors[look.background], borderColor: colors[look.border] },
           ]}
           onPress={onPickGrade}
         >
           {subject.grade ? (
             <>
-              <Text style={[styles.gradeChipText, { color: colors!.text }]}>{subject.grade}</Text>
-              <Text style={[styles.gradeChipPts, { color: colors!.text }]}>{GRADE_POINTS[subject.grade]} pts</Text>
+              <Text style={[styles.gradeChipText, { color: colors[look!.text] }]}>{subject.grade}</Text>
+              <Text style={[styles.gradeChipPts, { color: colors[look!.text] }]}>{GRADE_POINTS[subject.grade]} pts</Text>
             </>
           ) : (
             <View style={styles.selectRow}>
               <Text style={styles.selectText}>Select</Text>
-              <ChevronDown size={12} color="#94A3B8" />
+              <ChevronDown size={12} color={colors.faint} />
             </View>
           )}
         </TouchableOpacity>
@@ -86,31 +88,31 @@ export function SubjectRow({ subject, editable, onRename, onChangeCredits, onRem
           disabled={subject.grade === 'O'}
           onPress={() => onStepGrade(1)}
         >
-          <Plus size={12} color="#475569" strokeWidth={3} />
+          <Plus size={12} color={colors.body} strokeWidth={3} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const styles = createStyles({
-  subjectCard: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#F1F5F9' },
+const sheet = createThemedStyles(colors => ({
+  subjectCard: { backgroundColor: colors.card, borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: colors.line },
   subjectMain: { flex: 1, gap: 8 },
-  subjectName: { fontSize: 13, fontWeight: '700', color: '#1E293B', lineHeight: 18 },
-  subjectInput: { fontSize: 13, fontWeight: '700', color: '#1E293B', borderBottomWidth: 1, borderBottomColor: '#E2E8F0', paddingVertical: 2 },
+  subjectName: { fontSize: 13, fontWeight: '700', color: colors.text, lineHeight: 18 },
+  subjectInput: { fontSize: 13, fontWeight: '700', color: colors.text, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 2 },
   subjectMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  creditStepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 8 },
+  creditStepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.soft, borderRadius: 8 },
   stepBtn: { paddingHorizontal: 8, paddingVertical: 5 },
-  creditValue: { fontSize: 11, fontWeight: '800', color: '#334155', minWidth: 30, textAlign: 'center' },
-  creditBadge: { backgroundColor: '#F1F5F9', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  creditBadgeText: { fontSize: 11, fontWeight: '800', color: '#334155' },
+  creditValue: { fontSize: 11, fontWeight: '800', color: colors.body, minWidth: 30, textAlign: 'center' },
+  creditBadge: { backgroundColor: colors.soft, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+  creditBadgeText: { fontSize: 11, fontWeight: '800', color: colors.body },
   gradeControl: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  roundBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0', justifyContent: 'center', alignItems: 'center' },
+  roundBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
   roundBtnDisabled: { opacity: 0.35 },
   removeBtn: { padding: 4 },
-  gradeChip: { width: 58, paddingVertical: 8, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#F8FAFC' },
+  gradeChip: { width: 58, paddingVertical: 8, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
   gradeChipText: { fontSize: 16, fontWeight: '900' },
   gradeChipPts: { fontSize: 9, fontWeight: '700', marginTop: 1 },
   selectRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6 },
-  selectText: { fontSize: 11, fontWeight: '700', color: '#94A3B8' }
-});
+  selectText: { fontSize: 11, fontWeight: '700', color: colors.faint }
+}));

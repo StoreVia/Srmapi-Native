@@ -1,1 +1,0 @@
-export { SemesterResultsScreen as default } from '@/features/results/screens/SemesterResultsScreen';

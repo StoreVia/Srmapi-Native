@@ -1,0 +1,1 @@
+export { FacultyScreen as default } from '@/features/faculty/screens/FacultyScreen';

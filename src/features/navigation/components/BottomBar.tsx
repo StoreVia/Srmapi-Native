@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 import { useCenteredTab } from '../hooks/useCenteredTab';
 import { TAB_ICONS } from '../lib/tabIcons';
 import type { NavigationProps } from '../types';
 
 export function BottomBar({ tabs, active, onSelect }: NavigationProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { scroller, onBarLayout, onTabLayout } = useCenteredTab(active);
   const [typing, setTyping] = useState(false);
@@ -29,7 +31,7 @@ export function BottomBar({ tabs, active, onSelect }: NavigationProps) {
         const selected = name === active;
         return (
           <TouchableOpacity key={name} style={[styles.tab, selected && styles.active]} onPress={() => onSelect(name)} onLayout={event => onTabLayout(name, event)} accessibilityRole="tab" accessibilityState={{ selected }}>
-            <Icon size={20} color={selected ? '#FFF' : '#64748B'} />
+            <Icon size={20} color={selected ? colors.onSolid : colors.muted} />
             <Text style={[styles.text, selected && styles.activeText]} numberOfLines={1}>{label}</Text>
           </TouchableOpacity>
         );
@@ -38,11 +40,11 @@ export function BottomBar({ tabs, active, onSelect }: NavigationProps) {
   );
 }
 
-const styles = createStyles({
-  bar: { flexGrow: 0, flexShrink: 0, backgroundColor: '#FFF', borderTopWidth: 1, borderTopColor: '#E2E8F0' },
+const sheet = createThemedStyles(colors => ({
+  bar: { flexGrow: 0, flexShrink: 0, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6, gap: 4 },
   tab: { minWidth: 68, alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 14 },
-  active: { backgroundColor: '#000' },
-  text: { fontSize: 11, fontWeight: '700', color: '#64748B' },
-  activeText: { color: '#FFF' }
-});
+  active: { backgroundColor: colors.solid },
+  text: { fontSize: 11, fontWeight: '700', color: colors.muted },
+  activeText: { color: colors.onSolid }
+}));

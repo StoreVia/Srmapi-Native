@@ -26,6 +26,14 @@ describe('page readers', () => {
     expect(schedule.subjects).toEqual([{ code: 'CSE 201', name: 'Data Structures', ltp: '3-0-0', faculty: 'Dr. Example', classrooms: 'CR-1', credit: '4', semester: '3' }]);
   });
 
+  it('keeps registered subjects that are not in the timetable', () => {
+    const timetable = `<table>${row('Monday', 'CSE201(CR-1)', '')}</table><table>${row('CSE201', 'Data Structures', '3-0-0', 'Dr. Example', 'CR-1')}${row('PHY 101', 'Physics', '3-0-0', 'Dr. Sample', 'CR-2')}</table>`;
+    const credits = `<table class="table table-striped">${row('Semester', 'Code', 'Name', 'Credit')}${row('3', 'CSE 201', 'Data Structures', '4')}${row('3', 'CSE 299', 'Research Project', '2', 'Elective')}</table>`;
+    const { subjects } = parseSchedule(timetable, credits);
+    expect(subjects.map(({ code, credit }) => [code, credit])).toEqual([['CSE201', '4'], ['CSE 299', '2'], ['PHY 101', '']]);
+    expect(subjects[1]).toEqual({ code: 'CSE 299', name: 'Research Project', ltp: '', faculty: '', classrooms: '', credit: '2', semester: '3' });
+  });
+
   it('reads marks with their exams', () => {
     const html = `<table class="table table-striped table-bordered">${row('CSE 201', 'Data Structures', '18', '25')}<tr><td><table>${row('Mid', '36', '18')}</table></td></tr></table>`;
     expect(parseMarks(html)).toEqual([{ subject_code: 'CSE 201', subject_name: 'Data Structures', marks_obtained: '18', max_marks: '25', exams: [{ name: 'Mid', conducted: '36', converted: '18' }] }]);

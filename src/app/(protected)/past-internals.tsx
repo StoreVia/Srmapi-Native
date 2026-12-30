@@ -1,1 +1,0 @@
-export { PastInternalsScreen as default } from '@/features/marks/screens/PastInternalsScreen';

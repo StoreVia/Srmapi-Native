@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Modal, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createStyles } from '../lib/scale';
+import { createThemedStyles, useStyles } from '../theme/styles';
 
 interface BottomSheetProps {
     visible: boolean;
@@ -12,6 +12,7 @@ interface BottomSheetProps {
 }
 
 export function BottomSheet({ visible, onClose, onShow, children, style }: BottomSheetProps) {
+    const styles = useStyles(sheet);
     const insets = useSafeAreaInsets();
 
     return (
@@ -34,7 +35,7 @@ export function BottomSheet({ visible, onClose, onShow, children, style }: Botto
     );
 }
 
-const styles = createStyles({
-  overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#FFF', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-});
+const sheet = createThemedStyles(colors => ({
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
+  sheet: { backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+}));

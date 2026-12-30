@@ -1,10 +1,11 @@
 import { View, FlatList, TouchableOpacity, Linking } from 'react-native';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 import { ZoomableAvatar } from '@/shared/ui/ZoomableAvatar';
 import { TEAM } from '../data/team';
 
 export function AboutScreen() {
+  const styles = useStyles(sheet);
   return (
     <FlatList
       data={TEAM}
@@ -49,16 +50,16 @@ export function AboutScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   topHeader: { paddingHorizontal: 10, paddingTop: 14, paddingBottom: 6 },
-  topTitle: { fontSize: 18, fontWeight: '800', color: '#1E293B' },
-  aboutCard: { backgroundColor: '#FFF', marginHorizontal: 10, marginTop: 12, padding: 16, borderRadius: 15, flexDirection: 'row', alignItems: 'center', elevation: 1 },
+  topTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
+  aboutCard: { backgroundColor: colors.card, marginHorizontal: 10, marginTop: 12, padding: 16, borderRadius: 15, flexDirection: 'row', alignItems: 'center', elevation: 1 },
   aboutAvatar: { width: 70, height: 70, borderRadius: 35, marginRight: 15 },
   aboutInfo: { flex: 1 },
-  aboutName: { fontSize: 15, fontWeight: '800', color: '#1E293B' },
-  aboutRole: { fontSize: 12, color: '#64748B', fontWeight: '700', marginBottom: 4 },
-  aboutBio: { fontSize: 11, color: '#94A3B8', marginBottom: 8 },
+  aboutName: { fontSize: 15, fontWeight: '800', color: colors.text },
+  aboutRole: { fontSize: 12, color: colors.muted, fontWeight: '700', marginBottom: 4 },
+  aboutBio: { fontSize: 11, color: colors.faint, marginBottom: 8 },
   socialRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  socialIcon: { backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  socialIconText: { fontSize: 9, fontWeight: '700', color: '#475569' }
-});
+  socialIcon: { backgroundColor: colors.soft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  socialIconText: { fontSize: 9, fontWeight: '700', color: colors.body }
+}));

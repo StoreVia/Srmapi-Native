@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
 import { TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { AttendanceSubject } from '@/portal/types';
-import { createStyles } from '@/shared/lib/scale';
+import type { ColorName } from '@/shared/theme/colors';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { Dialog } from '@/shared/ui/Dialog';
 import { Text, TextInput } from '@/shared/ui/Text';
 import { Info } from '@/shared/ui/icons';
@@ -9,16 +10,15 @@ import { planSubject, type CardPlan } from '../lib/cardPlan';
 
 type PlanKey = keyof CardPlan;
 
-const EMPTY_PLAN: CardPlan = { bunks: 0, attends: 0, odMl: 0 };
+const EMPTY_PLAN: CardPlan = { bunks: 0, attends: 0 };
 const PLANS: { key: PlanKey; label: string; short: string; title: string; message: string }[] = [
   { key: 'bunks', label: 'Plan Bunks', short: 'Bunk', title: 'Plan bunks', message: 'How many upcoming classes will you miss?' },
-  { key: 'attends', label: 'Future', short: 'Attend', title: 'Future attendance', message: 'How many upcoming classes will you attend?' },
-  { key: 'odMl', label: 'OD/ML', short: 'OD/ML', title: 'Adjust OD/ML', message: 'How many missed classes will be covered by OD or ML?' }
+  { key: 'attends', label: 'Future', short: 'Attend', title: 'Future attendance', message: 'How many upcoming classes will you attend?' }
 ];
 
-function percentageColor(percentage: number): string {
-  if (percentage < 75) return '#DC2626';
-  return percentage <= 80 ? '#CA8A04' : '#16A34A';
+function percentageColor(percentage: number): ColorName {
+  if (percentage < 75) return 'danger';
+  return percentage <= 80 ? 'warning' : 'success';
 }
 
 interface AttendanceCardProps {
@@ -28,11 +28,13 @@ interface AttendanceCardProps {
 }
 
 export const AttendanceCard = memo(function AttendanceCard({ subject, changed = false, style }: AttendanceCardProps) {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const [plan, setPlan] = useState(EMPTY_PLAN);
   const [editing, setEditing] = useState<PlanKey | null>(null);
   const [details, setDetails] = useState(false);
   const [input, setInput] = useState('');
-  const planned = plan.bunks > 0 || plan.attends > 0 || plan.odMl > 0;
+  const planned = plan.bunks > 0 || plan.attends > 0;
   const figures = planSubject(subject, plan);
   const editor = PLANS.find(item => item.key === editing);
 
@@ -46,10 +48,10 @@ export const AttendanceCard = memo(function AttendanceCard({ subject, changed = 
   };
 
   const stats = [
-    { label: 'Present', value: figures.present, color: '#16A34A' },
-    { label: 'Absent', value: figures.absent, color: '#DC2626' },
-    { label: 'Total', value: figures.total, color: '#334155' },
-    figures.needed ? { label: 'Must attend', value: figures.needed, color: '#CA8A04' } : { label: 'Can skip', value: figures.canSkip, color: '#334155' }
+    { label: 'Present', value: figures.present, color: colors.success },
+    { label: 'Absent', value: figures.absent, color: colors.danger },
+    { label: 'Total', value: figures.total, color: colors.body },
+    figures.needed ? { label: 'Must attend', value: figures.needed, color: colors.warning } : { label: 'Can skip', value: figures.canSkip, color: colors.body }
   ];
 
   return (
@@ -63,8 +65,8 @@ export const AttendanceCard = memo(function AttendanceCard({ subject, changed = 
           <Text style={styles.name}>{subject.subject_name}</Text>
         </View>
         <View style={styles.result}>
-          <Text style={[styles.percentage, { color: percentageColor(figures.percentage) }]}>{figures.percentage.toFixed(2)}%</Text>
-          <TouchableOpacity onPress={() => setDetails(true)} hitSlop={10} accessibilityLabel={`Details for ${subject.subject_name}`}><Info size={16} color="#64748B" /></TouchableOpacity>
+          <Text style={[styles.percentage, { color: colors[percentageColor(figures.percentage)] }]}>{figures.percentage.toFixed(2)}%</Text>
+          <TouchableOpacity onPress={() => setDetails(true)} hitSlop={10} accessibilityLabel={`Details for ${subject.subject_name}`}><Info size={16} color={colors.muted} /></TouchableOpacity>
         </View>
       </View>
 
@@ -84,7 +86,7 @@ export const AttendanceCard = memo(function AttendanceCard({ subject, changed = 
 
       {editor ? (
         <Dialog visible title={editor.title} message={editor.message} onClose={() => setEditing(null)} cancelLabel="Cancel" confirmLabel="Apply" onConfirm={apply}>
-          <TextInput style={styles.input} value={input} onChangeText={text => setInput(text.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="Classes" placeholderTextColor="#94A3B8" maxLength={3} autoFocus onSubmitEditing={apply} />
+          <TextInput style={styles.input} value={input} onChangeText={text => setInput(text.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="Classes" placeholderTextColor={colors.faint} maxLength={3} autoFocus returnKeyType="go" inputAccessoryViewButtonLabel="Continue" onSubmitEditing={apply} />
         </Dialog>
       ) : null}
       {details ? (
@@ -100,27 +102,27 @@ export const AttendanceCard = memo(function AttendanceCard({ subject, changed = 
   );
 });
 
-const styles = createStyles({
-  card: { backgroundColor: '#FFF', padding: 16, borderRadius: 15, borderWidth: 1, borderColor: '#F1F5F9' },
-  cardChanged: { borderColor: '#000' },
+const sheet = createThemedStyles(colors => ({
+  card: { backgroundColor: colors.card, padding: 16, borderRadius: 15, borderWidth: 1, borderColor: colors.line },
+  cardChanged: { borderColor: colors.solid },
   top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 },
   names: { flexGrow: 1, flexShrink: 1, flexBasis: 120 },
   codeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  code: { fontSize: 11, fontWeight: '800', color: '#64748B' },
-  tag: { fontSize: 8, fontWeight: '900', color: '#FFF', backgroundColor: '#000', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
-  name: { fontSize: 13, fontWeight: '700', color: '#1E293B', marginTop: 2 },
+  code: { fontSize: 11, fontWeight: '800', color: colors.muted },
+  tag: { fontSize: 8, fontWeight: '900', color: colors.onSolid, backgroundColor: colors.solid, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
+  name: { fontSize: 13, fontWeight: '700', color: colors.text, marginTop: 2 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   percentage: { fontSize: 18, fontWeight: '900' },
-  stats: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
+  stats: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line },
   stat: { alignItems: 'center' },
-  statLabel: { fontSize: 10, color: '#94A3B8', fontWeight: '700' },
+  statLabel: { fontSize: 10, color: colors.faint, fontWeight: '700' },
   statValue: { fontSize: 15, fontWeight: '700' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  action: { flexGrow: 1, flexBasis: 68, backgroundColor: '#000', paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
-  actionText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  reset: { backgroundColor: '#F1F5F9', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, justifyContent: 'center' },
-  resetText: { fontSize: 11, color: '#475569', fontWeight: '700' },
-  input: { marginTop: 16, height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, fontSize: 16, color: '#0F172A' },
+  action: { flexGrow: 1, flexBasis: 68, backgroundColor: colors.solid, paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
+  actionText: { color: colors.onSolid, fontSize: 11, fontWeight: '700' },
+  reset: { backgroundColor: colors.soft, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, justifyContent: 'center' },
+  resetText: { fontSize: 11, color: colors.body, fontWeight: '700' },
+  input: { marginTop: 16, height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, fontSize: 16, color: colors.text },
   details: { gap: 8, marginTop: 14 },
-  detail: { fontSize: 14, fontWeight: '700', color: '#334155' }
-});
+  detail: { fontSize: 14, fontWeight: '700', color: colors.body }
+}));

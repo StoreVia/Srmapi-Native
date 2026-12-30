@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { reload, useRecord } from '@/records/records';
 import { gpaFromTotals, parseSemesterNumber, resultTotals, subjectTotals } from '../lib/gpa';
-import { moveGrade, toCalculatorSubjects, type CalculatorSubject } from '../lib/grades';
+import { moveGrade, newSubject, toCalculatorSubjects, type CalculatorSubject } from '../lib/grades';
 
 export function useCgpaCalculator() {
   const { value: profile } = useRecord('profile');
@@ -10,8 +10,9 @@ export function useCgpaCalculator() {
   const registered = useMemo(() => toCalculatorSubjects(schedule.value?.subjects ?? []), [schedule.value]);
   const [grades, setGrades] = useState<Record<string, string>>({});
   const [manualSubjects, setManualSubjects] = useState<CalculatorSubject[]>([]);
+  const [addedSubjects, setAddedSubjects] = useState<CalculatorSubject[]>([]);
   const [manualMode, setManualMode] = useState(false);
-  const subjects = useMemo(() => manualMode ? manualSubjects : registered.map(s => ({ ...s, grade: grades[s.id] ?? '' })), [manualMode, manualSubjects, registered, grades]);
+  const subjects = useMemo(() => manualMode ? manualSubjects : [...addedSubjects, ...registered.map(s => ({ ...s, grade: grades[s.id] ?? '' }))], [manualMode, manualSubjects, addedSubjects, registered, grades]);
 
   const semesterNumber = parseSemesterNumber(profile?.semester || '') || 1;
   const semesterLabel = (profile?.semester || '').trim().split(/\s+/)[0];
@@ -33,26 +34,29 @@ export function useCgpaCalculator() {
   const gradedCount = subjects.filter(s => s.grade).length;
   const diff = sgpa && !historyMissing ? parseFloat(projectedCGPA) - parseFloat(currentCGPA) : 0;
 
+  const setOwnSubjects = manualMode ? setManualSubjects : setAddedSubjects;
+  const changeOwn = (id: string, change: (subject: CalculatorSubject) => Partial<CalculatorSubject>) => setOwnSubjects(prev => prev.map(s => s.id === id ? { ...s, ...change(s) } : s));
+
   const setGrade = (id: string, grade: string) => {
-    if (manualMode) setManualSubjects(prev => prev.map(s => s.id === id ? { ...s, grade } : s));
+    if (subjects.some(s => s.id === id && s.own)) changeOwn(id, () => ({ grade }));
     else setGrades(prev => ({ ...prev, [id]: grade }));
   };
 
-  const renameSubject = (id: string, name: string) => setManualSubjects(prev => prev.map(s => s.id === id ? { ...s, name } : s));
+  const renameSubject = (id: string, name: string) => changeOwn(id, () => ({ name }));
 
-  const changeCredits = (id: string, delta: number) => setManualSubjects(prev => prev.map(s => s.id === id ? { ...s, credits: Math.min(10, Math.max(0, s.credits + delta)) } : s));
+  const changeCredits = (id: string, delta: number) => changeOwn(id, ({ credits }) => ({ credits: Math.min(10, Math.max(0, credits + delta)) }));
 
   const stepGrade = (item: CalculatorSubject, delta: number) => {
     setGrade(item.id, moveGrade(item.grade, delta));
   };
 
-  const addSubject = () => setManualSubjects(prev => [...prev, { id: `m-${Date.now()}`, name: '', credits: 3, grade: '' }]);
+  const addSubject = () => setOwnSubjects(prev => manualMode ? [...prev, newSubject()] : [newSubject(), ...prev]);
 
-  const removeSubject = (id: string) => setManualSubjects(prev => prev.filter(s => s.id !== id));
+  const removeSubject = (id: string) => setOwnSubjects(prev => prev.filter(s => s.id !== id));
 
   const resetGrades = () => {
-    if (manualMode) setManualSubjects(prev => prev.map(s => ({ ...s, grade: '' })));
-    else setGrades({});
+    setOwnSubjects(prev => prev.map(s => ({ ...s, grade: '' })));
+    if (!manualMode) setGrades({});
   };
 
   return { subjects, manualMode, setManualMode, semesterLabel, currentCGPA, projectedCGPA, sgpa, diff, totalCredits, gradedCount, historyMissing, savedAt: results.savedAt, loading: results.loading || schedule.loading, refresh: () => void reload('profile', 'results', 'schedule'), setGrade, renameSubject, changeCredits, stepGrade, addSubject, removeSubject, resetGrades };

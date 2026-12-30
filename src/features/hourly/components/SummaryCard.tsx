@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import type { HourlySummary } from '@/portal/types';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Text } from '@/shared/ui/Text';
 
 export function SummaryCard({ summary }: { summary: HourlySummary }) {
+  const styles = useStyles(sheet);
   const [open, setOpen] = useState(false);
   const stats = [
     { label: 'Working days', value: summary.workingDays },
@@ -44,14 +45,14 @@ export function SummaryCard({ summary }: { summary: HourlySummary }) {
   );
 }
 
-const styles = createStyles({
-  summary: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F1F5F9', padding: 16, gap: 12 },
-  percentage: { fontSize: 20, fontWeight: '900', color: '#0F172A' },
+const sheet = createThemedStyles(colors => ({
+  summary: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 },
+  percentage: { fontSize: 20, fontWeight: '900', color: colors.text },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   stat: { alignItems: 'center' },
-  statValue: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  statLabel: { fontSize: 10, fontWeight: '700', color: '#94A3B8' },
-  toggle: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
+  statValue: { fontSize: 16, fontWeight: '800', color: colors.text },
+  statLabel: { fontSize: 10, fontWeight: '700', color: colors.faint },
+  toggle: { fontSize: 12, fontWeight: '700', color: colors.text },
   breakdown: { gap: 4 },
-  breakdownText: { fontSize: 12, color: '#64748B', lineHeight: 18 }
-});
+  breakdownText: { fontSize: 12, color: colors.muted, lineHeight: 18 }
+}));

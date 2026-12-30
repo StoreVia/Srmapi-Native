@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { session } from '@/portal/client';
-import { createStyles } from '@/shared/lib/scale';
 import { useStore } from '@/shared/lib/store';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
 import { toast } from '@/shared/ui/toast';
@@ -12,6 +12,8 @@ import { connect, disconnect, isConnected, isReady, PROPERTY_ID } from '../lib/g
 import { isOwner } from '../lib/owner';
 
 function InsightsGate() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const [connected, setConnected] = useState(isConnected);
   const [busy, setBusy] = useState(false);
 
@@ -40,8 +42,8 @@ function InsightsGate() {
     <ScrollView contentContainerStyle={styles.content}>
       <ScreenHeader title="App Analytics" />
       <View style={styles.card}>
-        <Text style={styles.text}>{isReady() ? 'Connect the Google account that owns the analytics of this app. Google shows the numbers to that account only.' : PROPERTY_ID ? 'App analytics is set up for Android only. The README has the extra step for iPhone.' : 'The Google Analytics property is not set up in this build yet. The steps are in the README.'}</Text>
-        {isReady() ? <TouchableOpacity style={styles.button} onPress={() => void run(connect)} disabled={busy} accessibilityRole="button">{busy ? <ActivityIndicator color="#FFF" /> : <Text style={styles.buttonText}>Connect Google</Text>}</TouchableOpacity> : null}
+        <Text style={styles.text}>{isReady() ? 'Connect the Google account that owns the analytics of this app. Google shows the numbers to that account only.' : PROPERTY_ID ? 'This iPhone build has no Google client ID yet. The steps are in docs/owner-page.md.' : 'The Google Analytics property is not set up in this build yet. The steps are in the README.'}</Text>
+        {isReady() ? <TouchableOpacity style={styles.button} onPress={() => void run(connect)} disabled={busy} accessibilityRole="button">{busy ? <ActivityIndicator color={colors.onSolid} /> : <Text style={styles.buttonText}>Connect Google</Text>}</TouchableOpacity> : null}
       </View>
     </ScrollView>
   );
@@ -52,10 +54,10 @@ export function InsightsScreen() {
   return isOwner(account) ? <InsightsGate /> : <Redirect href="/attendance" />;
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
-  card: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F1F5F9', padding: 16, gap: 14 },
-  text: { fontSize: 13, color: '#475569', lineHeight: 20 },
-  button: { height: 48, borderRadius: 12, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  buttonText: { color: '#FFF', fontSize: 14, fontWeight: '800' }
-});
+  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 14 },
+  text: { fontSize: 13, color: colors.body, lineHeight: 20 },
+  button: { height: 48, borderRadius: 12, backgroundColor: colors.solid, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: colors.onSolid, fontSize: 14, fontWeight: '800' }
+}));

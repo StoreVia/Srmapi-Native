@@ -1,0 +1,1 @@
+export { SemesterResultsList } from './components/SemesterResultsList';

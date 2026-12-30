@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { peek, reload, useRecord } from '@/records/records';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
 import { Text } from '@/shared/ui/Text';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Calculator, RotateCcw } from '@/shared/ui/icons';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Calculator, History, RotateCcw } from '@/shared/ui/icons';
 import { toast } from '@/shared/ui/toast';
 import { setPreferences, usePreferences, type SortOrder } from '@/storage/preferences';
 import { AttendanceCard } from '../components/AttendanceCard';
@@ -25,6 +26,9 @@ function without(days: DayMap, date: string): DayMap {
 }
 
 export function AttendanceScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
+  const router = useRouter();
   const attendance = useRecord('attendance');
   const schedule = useRecord('schedule');
   const { attendanceSort } = usePreferences();
@@ -95,17 +99,18 @@ export function AttendanceScreen() {
         ListHeaderComponent={(
           <View style={styles.top}>
             <ScreenHeader title="Attendance" savedAt={attendance.savedAt} loading={attendance.loading} onReload={refresh}>
-              <TouchableOpacity style={styles.sort} onPress={() => setPreferences({ attendanceSort: NEXT_SORT[attendanceSort] })} hitSlop={6} accessibilityLabel={`Sorted by ${SORT_LABEL[attendanceSort]}. Change order`}><SortIcon size={18} color={attendanceSort === 'default' ? '#94A3B8' : '#000'} /></TouchableOpacity>
+              <TouchableOpacity style={styles.sort} onPress={() => router.navigate('/history')} hitSlop={6} accessibilityRole="button" accessibilityLabel="Attendance history"><History size={18} color={colors.muted} /></TouchableOpacity>
+              <TouchableOpacity style={styles.sort} onPress={() => setPreferences({ attendanceSort: NEXT_SORT[attendanceSort] })} hitSlop={6} accessibilityLabel={`Sorted by ${SORT_LABEL[attendanceSort]}. Change order`}><SortIcon size={18} color={attendanceSort === 'default' ? colors.faint : colors.text} /></TouchableOpacity>
             </ScreenHeader>
             <View style={styles.tools}>
               <TouchableOpacity style={[styles.tool, simulating && styles.toolActive]} onPress={() => setWhatIf(true)} accessibilityRole="button">
-                <Calculator size={13} color={simulating ? '#FFF' : '#1E293B'} strokeWidth={2.5} />
+                <Calculator size={13} color={simulating ? colors.onSolid : colors.text} strokeWidth={2.5} />
                 <Text style={[styles.toolText, simulating && styles.toolTextActive]}>What If?{selected ? ` (${selected})` : ''}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.tool, styles.toolActive]} onPress={calculateToday} disabled={calculating || !subjects.length} accessibilityRole="button">
-                {calculating ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={[styles.toolText, styles.toolTextActive]}>Calculate Today</Text>}
+                {calculating ? <ActivityIndicator size="small" color={colors.onSolid} /> : <Text style={[styles.toolText, styles.toolTextActive]}>Calculate Today</Text>}
               </TouchableOpacity>
-              {selected || today ? <TouchableOpacity style={styles.reset} onPress={reset} accessibilityLabel="Reset projection"><RotateCcw size={14} color="#475569" strokeWidth={2.5} /></TouchableOpacity> : null}
+              {selected || today ? <TouchableOpacity style={styles.reset} onPress={reset} accessibilityLabel="Reset projection"><RotateCcw size={14} color={colors.body} strokeWidth={2.5} /></TouchableOpacity> : null}
             </View>
             <RecordNote empty={!subjects.length} loading={attendance.loading} error={attendance.error} emptyText="The college site has no attendance for you yet." onRetry={refresh} />
           </View>
@@ -117,14 +122,14 @@ export function AttendanceScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12 },
   top: { gap: 12 },
-  sort: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0', justifyContent: 'center', alignItems: 'center' },
+  sort: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
   tools: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, height: 38, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#FFF' },
-  toolActive: { backgroundColor: '#000', borderColor: '#000' },
-  toolText: { fontSize: 12, fontWeight: '700', color: '#1E293B' },
-  toolTextActive: { color: '#FFF' },
-  reset: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center' }
-});
+  tool: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, height: 38, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  toolActive: { backgroundColor: colors.solid, borderColor: colors.solid },
+  toolText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  toolTextActive: { color: colors.onSolid },
+  reset: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.soft, justifyContent: 'center', alignItems: 'center' }
+}));

@@ -8,9 +8,10 @@
     "icon": "./src/assets/images/icon.png",
     "scheme": "srmapi",
     "ios": {
-      "bundleIdentifier": "com.srmapi.in",
+      "bundleIdentifier": "com.srmapi.app",
       "buildNumber": "7",
       "supportsTablet": true,
+      "userInterfaceStyle": "automatic",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
@@ -40,6 +41,7 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
+      ["expo-navigation-bar", { "enforceContrast": false }],
       ["expo-secure-store", { "configureAndroidBackup": false, "faceIDPermission": false }],
       ["expo-splash-screen", { "image": "./src/assets/images/splash-icon.png", "imageWidth": 200, "resizeMode": "contain", "backgroundColor": "#000000" }],
       ["expo-build-properties", {
@@ -53,6 +55,6 @@
       "./plugins/withReleaseSigning"
     ],
     "experiments": { "typedRoutes": true, "reactCompiler": true },
-    "extra": { "insights": { "propertyId": "571955141", "iosClientId": "" } }
+    "extra": { "insights": { "propertyId": "571955141" } }
   }
 }

@@ -133,13 +133,28 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check the changelog
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$(jq -r '.[0].version' changelog.json)" = "$VERSION" || { echo "::error::changelog.json does not start with this version"; exit 1; }
+          cp changelog.json updates.json
+
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
+          NOTES: |-
+            ${{ inputs.notes }}
+
+            https://play.google.com/store/apps/details?id=com.srmapi.app
         run: |
-          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Srmapi $VERSION" --notes "https://play.google.com/store/apps/details?id=com.srmapi.app"
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Srmapi $VERSION" --notes "$NOTES" updates.json
 
   ios:
     if: github.ref == 'refs/heads/main' && inputs.platform != 'android'
@@ -172,10 +187,14 @@ jobs:
           test -n "$FIREBASE" || { echo "::error::The GOOGLE_SERVICE_INFO_PLIST secret is missing"; exit 1; }
           printf '%s' "$FIREBASE" > GoogleService-Info.plist
           plutil -lint -s GoogleService-Info.plist
+          bundle="$(node -p "require('./app.json').expo.ios.bundleIdentifier")"
+          test "$(plutil -extract BUNDLE_ID raw GoogleService-Info.plist)" = "$bundle" || { echo "::error::GOOGLE_SERVICE_INFO_PLIST is for another app, it must be for $bundle"; exit 1; }
+          test "$(plutil -extract PROJECT_ID raw GoogleService-Info.plist)" = "srmapi-81c5f" || { echo "::error::GOOGLE_SERVICE_INFO_PLIST is from another Firebase project, it must be from srmapi-81c5f"; exit 1; }
 
       - name: Generate the iOS project
         env:
           CI: '1'
+          EXPO_PUBLIC_IOS_CLIENT_ID: ${{ secrets.IOS_CLIENT_ID }}
         run: npx expo prebuild --platform ios --no-install
 
       - name: Install pods
@@ -183,6 +202,9 @@ jobs:
         run: pod install
 
       - name: Build the unsigned app
+        env:
+          EXPO_PUBLIC_OWNER_HASH: ${{ secrets.OWNER_HASH }}
+          EXPO_PUBLIC_IOS_CLIENT_ID: ${{ secrets.IOS_CLIENT_ID }}
         run: >-
           set -o pipefail;
           xcodebuild build

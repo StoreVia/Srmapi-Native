@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useRecord } from '@/records/records';
 import { formatShortDate, monthLabel, weekday } from '@/shared/lib/dates';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useColors, useStyles } from '@/shared/theme/styles';
 import { Chips } from '@/shared/ui/Chips';
 import { RecordNote } from '@/shared/ui/RecordNote';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader';
@@ -11,6 +11,8 @@ import { SummaryCard } from '../components/SummaryCard';
 import { OTHER, STATUSES } from '../lib/statuses';
 
 export function HourlyScreen() {
+  const styles = useStyles(sheet);
+  const colors = useColors();
   const { value: report, savedAt, loading, error, refresh } = useRecord('hourly');
   const [month, setMonth] = useState('all');
   const [status, setStatus] = useState('all');
@@ -54,7 +56,7 @@ export function HourlyScreen() {
           </View>
           {item.periods.map((code, index) => {
             const look = code ? STATUSES[code] ?? OTHER : null;
-            return <Text key={index} style={[styles.cell, styles.status, look && { backgroundColor: look.background, color: look.color }]} numberOfLines={1} ellipsizeMode="clip" accessibilityLabel={code ? look?.label || code : 'Not marked'}>{code ?? '-'}</Text>;
+            return <Text key={index} style={[styles.cell, styles.status, look && { backgroundColor: colors[look.background], color: colors[look.color] }]} numberOfLines={1} ellipsizeMode="clip" accessibilityLabel={code ? look?.label || code : 'Not marked'}>{code ?? '-'}</Text>;
           })}
         </View>
       )}
@@ -62,15 +64,15 @@ export function HourlyScreen() {
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, paddingBottom: 32 },
   top: { gap: 12, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  day: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#EEF2F7' },
+  day: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: colors.line },
   date: { width: 50 },
-  dateText: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
-  weekday: { fontSize: 10, color: '#94A3B8' },
-  heading: { fontSize: 10, fontWeight: '800', color: '#94A3B8' },
+  dateText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  weekday: { fontSize: 10, color: colors.faint },
+  heading: { fontSize: 10, fontWeight: '800', color: colors.faint },
   cell: { flex: 1, textAlign: 'center' },
-  status: { fontSize: 10, fontWeight: '800', color: '#CBD5E1', paddingVertical: 6, borderRadius: 7, overflow: 'hidden' }
-});
+  status: { fontSize: 10, fontWeight: '800', color: colors.disabled, paddingVertical: 6, borderRadius: 7, overflow: 'hidden' }
+}));

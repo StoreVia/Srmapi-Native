@@ -29,7 +29,7 @@ interface Saved<T> {
   value: T;
 }
 
-const VERSION = 1;
+const VERSION = 2;
 const EMPTY: Entry<never> = { value: undefined, savedAt: 0, loading: false, error: null };
 const entries = new Map<string, Entry<unknown>>();
 const listeners = new Map<string, Set<() => void>>();
@@ -141,7 +141,7 @@ export function clearRecords(account: string): void {
   [...entries.keys()].filter(id => id.startsWith(prefix)).forEach(id => publish(id, EMPTY));
 }
 
-export function useRecord<K extends ResourceKey>(key: K, part = '', enabled = true): RecordView<ResourceValues[K]> {
+export function useSaved<K extends ResourceKey>(key: K, part = ''): Entry<ResourceValues[K]> {
   const { account } = useStore(session.state);
   const id = account ? idOf(account, key, part) : '';
 
@@ -152,7 +152,13 @@ export function useRecord<K extends ResourceKey>(key: K, part = '', enabled = tr
     return () => { group.delete(listener); };
   }, [id]);
   const snapshot = useCallback(() => getEntry(account, key, part), [account, key, part]);
-  const entry = useSyncExternalStore(subscribe, snapshot, snapshot);
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
+}
+
+export function useRecord<K extends ResourceKey>(key: K, part = '', enabled = true): RecordView<ResourceValues[K]> {
+  const { account } = useStore(session.state);
+  const id = account ? idOf(account, key, part) : '';
+  const entry = useSaved(key, part);
 
   useFocusEffect(useCallback(() => {
     if (!id || !enabled) return;

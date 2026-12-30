@@ -1,7 +1,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-const LAYERS = ['shared', 'storage', 'portal', 'records', 'features', 'app'];
+const LAYERS = ['shared', 'storage', 'portal', 'server', 'records', 'features', 'app'];
 const FEATURE_INDEX = { group: ['@/features/*/*'], message: 'Import another feature only through its index file, and your own feature with a relative path.' };
 
 const layerRules = LAYERS.map((layer, index) => {

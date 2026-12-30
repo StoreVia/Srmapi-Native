@@ -1,0 +1,1 @@
+export { VacantScreen as default } from '@/features/vacant/screens/VacantScreen';

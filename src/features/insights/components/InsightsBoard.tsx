@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { getIsoDateString } from '@/shared/lib/dates';
-import { createStyles } from '@/shared/lib/scale';
+import { createThemedStyles, useStyles } from '@/shared/theme/styles';
 import { Chips } from '@/shared/ui/Chips';
 import { DateSheet } from '@/shared/ui/DateSheet';
 import { RecordNote } from '@/shared/ui/RecordNote';
@@ -41,6 +41,7 @@ function useLoaded<T>(key: string, load: () => Promise<T>): { value?: T; error: 
 }
 
 function Stat({ label, value }: { label: string; value: number | string }) {
+  const styles = useStyles(sheet);
   return (
     <View style={styles.stat}>
       <Text style={[styles.statValue, typeof value === 'string' && styles.statName]} numberOfLines={2}>{typeof value === 'number' ? value.toLocaleString() : value}</Text>
@@ -50,6 +51,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 }
 
 function TrendTable({ points, showNew }: { points: Point[]; showNew: boolean }) {
+  const styles = useStyles(sheet);
   const rows = [...points].reverse().slice(0, TABLE_ROWS);
   return (
     <View>
@@ -73,6 +75,7 @@ function TrendTable({ points, showNew }: { points: Point[]; showNew: boolean }) 
 }
 
 function Trend({ points, measures, showNew }: { points: Point[]; measures: typeof MEASURES; showNew: boolean }) {
+  const styles = useStyles(sheet);
   const [measure, setMeasure] = useState<Measure>(measures[0].value);
   const [table, setTable] = useState(false);
   const active = measures.find(({ value }) => value === measure) ?? measures[0];
@@ -90,6 +93,7 @@ function Trend({ points, measures, showNew }: { points: Point[]; measures: typeo
 }
 
 function PageTrend({ query, queryKey, page, onExpired }: { query: Query; queryKey: string; page: string; onExpired: () => void }) {
+  const styles = useStyles(sheet);
   const load = useCallback(() => loadPageTrend(query, page), [query, page]);
   const { value, error, loading, reload } = useLoaded(`${queryKey}/${page}`, load);
   return (
@@ -101,6 +105,7 @@ function PageTrend({ query, queryKey, page, onExpired }: { query: Query; queryKe
 }
 
 function Pages({ overview, query, queryKey, onExpired }: { overview: Overview; query: Query; queryKey: string; onExpired: () => void }) {
+  const styles = useStyles(sheet);
   const [open, setOpen] = useState<string | null>(null);
   const most = overview.pages[0]?.views || 1;
   return (
@@ -125,6 +130,7 @@ function Pages({ overview, query, queryKey, onExpired }: { overview: Overview; q
 }
 
 export function InsightsBoard({ onSignIn, onDisconnect }: { onSignIn: () => Promise<boolean>; onDisconnect: () => void }) {
+  const styles = useStyles(sheet);
   const [preset, setPreset] = useState<Preset | null>('28');
   const [query, setQuery] = useState<Query>(() => ({ ...presetRange('28'), grouping: 'day' }));
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
@@ -184,34 +190,34 @@ export function InsightsBoard({ onSignIn, onDisconnect }: { onSignIn: () => Prom
   );
 }
 
-const styles = createStyles({
+const sheet = createThemedStyles(colors => ({
   content: { paddingHorizontal: 10, paddingVertical: 14, gap: 12, paddingBottom: 32 },
   filters: { gap: 8 },
   dates: { flexDirection: 'row', gap: 8 },
-  date: { flex: 1, backgroundColor: '#FFF', borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 8 },
-  dateLabel: { fontSize: 10, fontWeight: '700', color: '#94A3B8' },
-  dateValue: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
+  date: { flex: 1, backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 8 },
+  dateLabel: { fontSize: 10, fontWeight: '700', color: colors.faint },
+  dateValue: { fontSize: 13, fontWeight: '700', color: colors.text },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  stat: { flexBasis: 140, flexGrow: 1, backgroundColor: '#FFF', borderRadius: 15, borderWidth: 1, borderColor: '#F1F5F9', padding: 14 },
-  statValue: { fontSize: 24, fontWeight: '900', color: '#0F172A' },
+  stat: { flexBasis: 140, flexGrow: 1, backgroundColor: colors.card, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  statValue: { fontSize: 24, fontWeight: '900', color: colors.text },
   statName: { fontSize: 15, lineHeight: 29 },
-  statLabel: { fontSize: 11, fontWeight: '700', color: '#64748B', marginTop: 2 },
-  card: { backgroundColor: '#FFF', borderRadius: 15, borderWidth: 1, borderColor: '#F1F5F9', padding: 16, gap: 6 },
-  section: { fontSize: 14, fontWeight: '800', color: '#0F172A' },
-  note: { fontSize: 11, color: '#64748B', lineHeight: 16 },
+  statLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, marginTop: 2 },
+  card: { backgroundColor: colors.card, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 6 },
+  section: { fontSize: 14, fontWeight: '800', color: colors.text },
+  note: { fontSize: 11, color: colors.muted, lineHeight: 16 },
   trend: { gap: 12, marginTop: 6 },
-  toggle: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
-  row: { flexDirection: 'row', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  heading: { color: '#94A3B8' },
-  cellName: { flex: 1.5, fontSize: 12, fontWeight: '600', color: '#0F172A' },
-  cell: { flex: 1, textAlign: 'right', fontSize: 12, fontWeight: '700', color: '#0F172A' },
+  toggle: { fontSize: 12, fontWeight: '700', color: colors.text },
+  row: { flexDirection: 'row', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: colors.line },
+  heading: { color: colors.faint },
+  cellName: { flex: 1.5, fontSize: 12, fontWeight: '600', color: colors.text },
+  cell: { flex: 1, textAlign: 'right', fontSize: 12, fontWeight: '700', color: colors.text },
   page: { paddingVertical: 9, gap: 6 },
   pageText: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
-  pageName: { flexGrow: 1, fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  pageCount: { fontSize: 12, fontWeight: '600', color: '#64748B' },
-  track: { height: 6, borderRadius: 3, backgroundColor: '#F1F5F9' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: '#2563EB' },
-  pageTrend: { backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, marginBottom: 8 },
-  button: { height: 44, borderRadius: 12, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  buttonText: { color: '#FFF', fontSize: 13, fontWeight: '800' }
-});
+  pageName: { flexGrow: 1, fontSize: 13, fontWeight: '700', color: colors.text },
+  pageCount: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.soft },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.solid },
+  pageTrend: { backgroundColor: colors.background, borderRadius: 12, padding: 12, marginBottom: 8 },
+  button: { height: 44, borderRadius: 12, backgroundColor: colors.solid, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: colors.onSolid, fontSize: 13, fontWeight: '800' }
+}));

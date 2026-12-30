@@ -4,7 +4,8 @@ import appConfig from '../../../../app.json';
 import { InsightsError, readTokenFailure, SIGN_IN_ENDED } from './errors';
 import { requireOwner } from './owner';
 
-const { propertyId, iosClientId } = appConfig.expo.extra.insights;
+const { propertyId } = appConfig.expo.extra.insights;
+const IOS_CLIENT_ID = process.env.EXPO_PUBLIC_IOS_CLIENT_ID;
 const SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 const DEVELOPER_ERROR = '10';
 let configured = false;
@@ -13,12 +14,12 @@ let pending: Promise<string> | null = null;
 export const PROPERTY_ID: string = propertyId;
 
 export function isReady(): boolean {
-  return !!propertyId && (Platform.OS !== 'ios' || !!iosClientId);
+  return !!propertyId && (Platform.OS !== 'ios' || !!IOS_CLIENT_ID);
 }
 
 function configure(): void {
   if (configured) return;
-  GoogleSignin.configure({ scopes: [SCOPE], iosClientId: iosClientId || undefined });
+  GoogleSignin.configure({ scopes: [SCOPE], iosClientId: IOS_CLIENT_ID || undefined });
   configured = true;
 }
 
